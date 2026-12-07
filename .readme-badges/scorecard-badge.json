@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
   "label": "OpenSSF Scorecard",
-  "message": "4.1/10",
-  "color": "red"
+  "message": "5.0/10",
+  "color": "yellow"
 }
