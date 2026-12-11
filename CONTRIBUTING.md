@@ -1,7 +1,8 @@
 # Contributing
 
-Nothing reaches `main` except through a pull request, and pull requests
-should close the issue they resolve. Read the [README](README.md) for the stack itself, and follow
+Nothing reaches `main` except through a pull request (solo projects may push
+a single commit directly, see below), and pull requests should close the
+issue they resolve. Read the [README](README.md) for the stack itself, and follow
 the [Code of Conduct](CODE_OF_CONDUCT.md).
 
 ## Setup
@@ -36,6 +37,10 @@ flowchart LR
 
 - Branch from `main` (`feat/add-grid`, `42-fix-proxy-crash`). No direct pushes
   to `main`; rebase rather than merging `main` in.
+- **Solo projects** (one maintainer) may push a single commit directly to
+  `main`; anything larger goes through a PR. The ruleset applied by
+  `--governance` still requires a PR, so add yourself as a bypass actor
+  to use this.
 - Commits and PR titles are [Conventional Commits](https://www.conventionalcommits.org/en/v1.0.0/#summary):
   `<type>[(scope)][!]: description`, lower-case description, no trailing
   period. Types: `feat fix docs style refactor perf test build ci chore revert`.
