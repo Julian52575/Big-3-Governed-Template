@@ -50,7 +50,10 @@ source of truth. The hard rules:
 - **Template placeholders** (`OWNER/REPO`, `[INSERT CONTACT METHOD]`,
   `REPLACE_WITH_*`, …) stay as they are; a new one must be handled by
   `adapt.py` and listed in README-ADAPT.md.
-- **Comments** stay short and explain why, not what.
+- **Comments** stay short and explain why, not what. Actionable notes use
+  [PEP 350](https://peps.python.org/pep-0350/) codetags in every language:
+  `# TODO: why it is needed <ABC 2026-12-11 p:2 t:#42>` (also `FIXME`,
+  `HACK`, `XXX`, `NOTE`, `BUG`, …), using the file's own comment syntax.
 - Record incidents and their fixes under `docs/troubleshooting/<area>/`
   (see CONTRIBUTING.md).
 - AI-assisted commits carry a `Co-Authored-By:` trailer naming the assistant.
