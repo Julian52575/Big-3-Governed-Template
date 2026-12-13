@@ -79,8 +79,8 @@ Still by hand:
 - check `SECURITY.md` (response time, supported versions; private reporting is
   enabled by `--governance`);
 - the README's title, intro, *Customising* section and © line,
-and `"release-type"` in `release-please-config.json` (`simple` → e.g. `node`
-so `package.json` versions are bumped).
+  and `"release-type"` in `release-please-config.json` (`simple` → e.g. `node`
+  so `package.json` versions are bumped).
 
 ## 3. GitHub steps: `--gh-vars`, `--governance`
 

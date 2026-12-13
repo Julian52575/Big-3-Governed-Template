@@ -17,6 +17,7 @@ result-*
 
 # --- SAST scratch (see .sast/README.md) --------------------------
 /.sast/codeql-results/
+/.sast/local/
 
 # --- database backups (`just database-dump`) -------------------------
 db_backup_*.dump
