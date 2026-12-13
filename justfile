@@ -115,6 +115,10 @@ _cid service:
 compose-diagnostic:
     @python3 scripts/compose_diagnostic.py --tool {{tool}}
 
+# Search the glossary; without a term, list every entry
+glossary *term:
+    @python3 scripts/glossary.py "$@"
+
 #### Lint
 
 # Lint every workflow: syntax + shellcheck, security audit, schema
