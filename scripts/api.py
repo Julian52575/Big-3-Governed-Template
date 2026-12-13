@@ -11,10 +11,10 @@ from pathlib import Path
 
 SPEC = Path(__file__).resolve().parent.parent / "backend" / "openapi.json"
 METHODS = {"get", "put", "post", "delete", "patch", "options", "head"}
-USAGE = """usage: just api [TERM...]
-  just api               list every endpoint
-  just api TERM          print the endpoints matching TERM (method, path or summary)
-  just api post /items   several words are matched as one phrase
+USAGE = """usage: just api [TEXT]
+  just api               list every endpoint (method, path, summary)
+  just api items         details of each endpoint whose line in that list contains "items"
+  just api post /items   same, for lines containing exactly "post /items" (case ignored)
   just api --help        show this help"""
 
 
