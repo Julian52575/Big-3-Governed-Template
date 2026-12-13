@@ -129,6 +129,17 @@ sast:
 sast-report:
     @python3 .sast/bin/semgrep.py show
 
+# List the API's endpoints, or detail one: `just api get /items`
+api *args:
+    @python3 scripts/api.py "$@"
+
+# Rebuild backend/openapi.json from the routes (the stack need not be running)
+api-generate:
+    {{tool}} build -q -t {{project}}-openapi -f backend/Dev.Dockerfile backend
+    {{tool}} run --rm -v "$PWD/backend/src:/app/src:ro,z" {{project}}-openapi node src/openapi.js > backend/openapi.json.tmp
+    @# Written in place: the swagger container mounts this very file.
+    cat backend/openapi.json.tmp > backend/openapi.json && rm backend/openapi.json.tmp
+
 #### Lint
 
 # Lint every workflow: syntax + shellcheck, security audit, schema

@@ -25,6 +25,7 @@ just               # list every command
 | --- | ------- |
 | <http://localhost:8000/> | `frontend` — [React](https://react.dev/) + [Vite](https://vite.dev/) dev server (hot reload) |
 | <http://localhost:8000/api/health> | `backend` — [Express](https://expressjs.com/) + [Prisma](https://www.prisma.io/docs) on Node.js 24 |
+| <http://localhost:8000/swagger/> | `swagger` — [Swagger UI](https://swagger.io/tools/swagger-ui/) for the API |
 | — | `db` — PostgreSQL 18, used by the backend through Prisma |
 | <http://localhost:8080/> | Traefik dashboard (local only) |
 

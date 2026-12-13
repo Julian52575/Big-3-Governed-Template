@@ -88,6 +88,19 @@ to `git blame`.
 The keywords come from [PEP 350](https://peps.python.org/pep-0350/) (rejected);
 its metadata fields are not used.
 
+#### API documentation
+
+`backend/openapi.json` ([OpenAPI](https://spec.openapis.org/oas/latest.html))
+describes the API. Don't edit it by hand: declare each route with `route()`
+(`backend/src/route.js`), run `just api-generate` and commit the result. A
+backend test fails when the file is stale or a route skips `route()`. A project
+that replaces the backend keeps the recipe and supplies its own generator.
+
+- Browse it at `/swagger` on the running stack.
+- `just api [METHOD] [ENDPOINT]` lists the endpoints; with an endpoint, such as
+  `just api get /items`, it prints its schemas too, which is the quickest way to
+  hand it to a coding agent.
+
 ### 3. Pull requests
 
 - Fill in the template and link the issue with `Closes #NNN`. The PR title
