@@ -129,6 +129,10 @@ sast:
 sast-report:
     @python3 .sast/bin/semgrep.py show
 
+# List the API's endpoints; with a term, print the matching ones in full
+api *term:
+    @python3 scripts/api.py "$@"
+
 #### Lint
 
 # Lint every workflow: syntax + shellcheck, security audit, schema

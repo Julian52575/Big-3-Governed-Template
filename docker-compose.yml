@@ -122,6 +122,29 @@ services:
       retries: 30
       start_period: 1s
 
+  # Browsable API reference at /docs, read from backend/openapi.json.
+  docs:
+    image: docker.io/swaggerapi/swagger-ui:v5.36.0
+    environment:
+      BASE_URL: /docs
+      SWAGGER_JSON: /spec/openapi.json
+    volumes:
+      - ./backend/openapi.json:/spec/openapi.json:ro,z
+    depends_on:
+      proxy:
+        condition: service_started
+    labels:
+      - traefik.enable=true
+      - traefik.http.routers.docs.rule=PathPrefix(`/docs`)
+      - traefik.http.services.docs.loadbalancer.server.port=8080
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO /dev/null http://127.0.0.1:8080/docs/"]
+      interval: 1s
+      timeout: 2s
+      retries: 30
+      start_period: 1s
+
 volumes:
   db-data:
   backend-node-modules:

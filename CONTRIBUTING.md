@@ -88,6 +88,17 @@ to `git blame`.
 The keywords come from [PEP 350](https://peps.python.org/pep-0350/) (rejected);
 its metadata fields are not used.
 
+#### API documentation
+
+`backend/openapi.json` ([OpenAPI](https://spec.openapis.org/oas/latest.html))
+describes the API. Update it in the same PR as any route change: a backend test
+fails when its paths and methods differ from the app's. Request and response
+bodies are not checked, so review those by hand.
+
+- Browse it at `/docs` on the running stack.
+- `just api` lists the endpoints; `just api items` prints the matching ones with
+  their schemas, which is the quickest way to hand them to a coding agent.
+
 ### 3. Pull requests
 
 - Fill in the template and link the issue with `Closes #NNN`. The PR title
