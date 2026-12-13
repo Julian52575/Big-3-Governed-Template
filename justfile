@@ -3,9 +3,9 @@ set shell := ["bash", "-eu", "-c"]
 # Recipes also get their arguments as "$@", so quoted arguments stay intact.
 set positional-arguments := true
 
-# Every recipe goes through this. Inside the nix shell (IN_NIX_SHELL, also set
-# by direnv) it is always rootless podman; outside, podman if present, else docker.
-tool := if env("IN_NIX_SHELL", "") != "" { "podman" } else { `command -v podman >/dev/null && echo podman || echo docker` }
+# Every recipe goes through this: podman if installed (the nix shell provides
+# it), else docker. IN_NIX_SHELL alone does not prove podman is there.
+tool := `command -v podman >/dev/null && echo podman || echo docker`
 compose := tool + " compose"
 # compose derives the project name from the directory name
 project := lowercase(file_name(justfile_directory()))
@@ -132,6 +132,13 @@ sast-report:
 # List the API's endpoints, or detail one: `just api get /items`
 api *args:
     @python3 scripts/api.py "$@"
+
+# Rebuild backend/openapi.json from the routes (the stack need not be running)
+api-generate:
+    {{tool}} build -q -t {{project}}-openapi -f backend/Dev.Dockerfile backend
+    {{tool}} run --rm -v "$PWD/backend/src:/app/src:ro,z" {{project}}-openapi node src/openapi.js > backend/openapi.json.tmp
+    @# Written in place: the swagger container mounts this very file.
+    cat backend/openapi.json.tmp > backend/openapi.json && rm backend/openapi.json.tmp
 
 #### Lint
 

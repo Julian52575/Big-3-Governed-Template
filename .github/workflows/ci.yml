@@ -392,7 +392,7 @@ jobs:
           check "$PROXY/" '<div id="root">'
           check "$PROXY/api/health" '"status":"ok"'
           check "$PROXY/api/items" '[' # reaches Postgres through Prisma
-          check "$PROXY/docs/" 'swagger-ui'
+          check "$PROXY/swagger/" 'swagger-ui'
           check "$DASHBOARD/api/rawdata" '"routers"'
 
       # Every volume must be named: anonymous ones escape compose-diagnostic

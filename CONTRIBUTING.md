@@ -91,11 +91,12 @@ its metadata fields are not used.
 #### API documentation
 
 `backend/openapi.json` ([OpenAPI](https://spec.openapis.org/oas/latest.html))
-describes the API. Update it in the same PR as any route change: a backend test
-fails when its paths and methods differ from the app's. Request and response
-bodies are not checked, so review those by hand.
+describes the API. Don't edit it by hand: declare each route with `route()`
+(`backend/src/route.js`), run `just api-generate` and commit the result. A
+backend test fails when the file is stale or a route skips `route()`. A project
+that replaces the backend keeps the recipe and supplies its own generator.
 
-- Browse it at `/docs` on the running stack.
+- Browse it at `/swagger` on the running stack.
 - `just api [METHOD] [ENDPOINT]` lists the endpoints; with an endpoint, such as
   `just api get /items`, it prints its schemas too, which is the quickest way to
   hand it to a coding agent.

@@ -122,11 +122,11 @@ services:
       retries: 30
       start_period: 1s
 
-  # Browsable API reference at /docs, read from backend/openapi.json.
-  docs:
+  # Browsable API reference at /swagger, read from backend/openapi.json.
+  swagger:
     image: docker.io/swaggerapi/swagger-ui:v5.36.0
     environment:
-      BASE_URL: /docs
+      BASE_URL: /swagger
       SWAGGER_JSON: /spec/openapi.json
     volumes:
       - ./backend/openapi.json:/spec/openapi.json:ro,z
@@ -135,11 +135,13 @@ services:
         condition: service_started
     labels:
       - traefik.enable=true
-      - traefik.http.routers.docs.rule=PathPrefix(`/docs`)
-      - traefik.http.services.docs.loadbalancer.server.port=8080
+      - traefik.http.routers.swagger.rule=PathPrefix(`/swagger`)
+      - traefik.http.services.swagger.loadbalancer.server.port=8080
     restart: unless-stopped
     healthcheck:
-      test: ["CMD-SHELL", "wget -qO /dev/null http://127.0.0.1:8080/docs/"]
+      # Requests the page until it first answers, then stops, to keep the access
+      # log quiet. /dev/shm is emptied on restart, so it is checked again.
+      test: ["CMD-SHELL", "test -f /dev/shm/ok || { wget -qO /dev/null http://127.0.0.1:8080/swagger/ && touch /dev/shm/ok; }"]
       interval: 1s
       timeout: 2s
       retries: 30

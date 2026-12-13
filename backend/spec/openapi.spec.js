@@ -1,6 +1,7 @@
 jest.mock("../src/db", () => ({}));
 
 const app = require("../src/app");
+const build = require("../src/openapi");
 const spec = require("../openapi.json");
 
 // Only routes declared on `app` are seen; extend this if you mount routers.
@@ -19,4 +20,8 @@ const documented = Object.entries(spec.paths).flatMap(([path, operations]) =>
 
 test("openapi.json documents exactly the routes the app serves", () => {
   expect(documented.sort()).toEqual(served.sort());
+});
+
+test("openapi.json is up to date (run `just api-generate`)", () => {
+  expect(spec).toEqual(JSON.parse(JSON.stringify(build(app))));
 });

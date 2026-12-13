@@ -28,3 +28,6 @@ __pycache__/
 
 # --- `just compose-diagnostic` reports --------------------------------
 .compose-diagnostic-*.md
+
+# --- left behind if `just api-generate` fails --------------------
+backend/openapi.json.tmp
