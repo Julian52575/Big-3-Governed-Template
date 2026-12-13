@@ -1,0 +1,3 @@
+[submodule "docs/external/google-chrome-modern-web-guidance"]
+	path = docs/external/google-chrome-modern-web-guidance
+	url = https://github.com/GoogleChrome/modern-web-guidance

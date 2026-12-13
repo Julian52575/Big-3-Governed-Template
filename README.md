@@ -283,6 +283,10 @@ with `just glossary <term>`.
 
 Built from [Big-3-Governed-Template](https://github.com/Julian52575/Big-3-Governed-Template) by Julian Bottiglione. <!-- template-credit -->
 
+## Resources
+
+Useful external references are listed in [docs/RESOURCES.md](docs/RESOURCES.md).
+
 ## AI usage disclosure
 
 Parts of this repository were drafted with Claude Code. Every AI-assisted
