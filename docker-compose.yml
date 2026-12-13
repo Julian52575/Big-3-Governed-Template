@@ -1,8 +1,8 @@
 # Demo stack: a Traefik reverse proxy in front of a React frontend, a
 # Node.js backend and Postgres.
 #
-#   http://localhost:8000/           -> frontend (React + Vite dev server)
-#   http://localhost:8000/api/...    -> backend  (Express + Prisma, /api stripped)
+#   http://localhost:3000/           -> frontend (React + Vite dev server)
+#   http://localhost:3000/api/...    -> backend  (Express + Prisma, /api stripped)
 #   http://localhost:8080/           -> Traefik dashboard (insecure, local only)
 #
 # Traefik discovers routes from each container's `traefik.*` labels through
@@ -40,7 +40,7 @@ services:
     # the unauthenticated dashboard -- to the network. Set PROXY_BIND=0.0.0.0
     # to share the app on the LAN; the dashboard stays local.
     ports:
-      - "${PROXY_BIND:-127.0.0.1}:${PROXY_PORT:-8000}:80"
+      - "${PROXY_BIND:-127.0.0.1}:${PROXY_PORT:-3000}:80"
       - "127.0.0.1:${PROXY_DASHBOARD_PORT:-8080}:8080"
     volumes:
       - "${DOCKER_SOCK:-/var/run/docker.sock}:/var/run/docker.sock:ro"

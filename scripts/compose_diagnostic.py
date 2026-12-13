@@ -227,7 +227,7 @@ def check_containers(rep: Report, tool: str, compose: list[str], root: Path, ser
 
 def check_ports(rep: Report, env: dict[str, str], running: set[str]) -> None:
     lines = []
-    for name, default in (("PROXY_PORT", 8000), ("PROXY_DASHBOARD_PORT", 8080)):
+    for name, default in (("PROXY_PORT", 3000), ("PROXY_DASHBOARD_PORT", 8080)):
         port = int(env.get(name, default))
         busy = port_answers(port)
         lines.append(f"{name}={port}: {'answering' if busy else 'free'}")

@@ -9,7 +9,7 @@ the [Code of Conduct](CODE_OF_CONDUCT.md).
 
 1. `nix develop` (or `direnv allow`): creates `.env`, fills `change-me-*`
    secrets, enables the git hooks.
-2. `just up -d`, then open <http://localhost:8000>.
+2. `just up -d`, then open <http://localhost:3000>.
 
 Without Nix: `cp .env.example .env`, install `just` and Podman or Docker, and
 run `git config core.hooksPath .githooks`.

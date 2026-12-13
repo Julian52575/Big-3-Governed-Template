@@ -19,7 +19,9 @@ default:
 
 # Start the stack. Pass `-d` to detach (recommended -- see README).
 up *args:
+    @echo "App: http://localhost:${PROXY_PORT:-3000} (through the proxy)"
     {{compose}} up {{args}}
+    @echo "App: http://localhost:${PROXY_PORT:-3000} (through the proxy)"
 
 # Stop the stack, keeping volumes
 down *args:

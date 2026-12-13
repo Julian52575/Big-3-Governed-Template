@@ -23,9 +23,9 @@ just               # list every command
 
 | URL | goes to |
 | --- | ------- |
-| <http://localhost:8000/> | `frontend` — [React](https://react.dev/) + [Vite](https://vite.dev/) dev server (hot reload) |
-| <http://localhost:8000/api/health> | `backend` — [Express](https://expressjs.com/) + [Prisma](https://www.prisma.io/docs) on Node.js 24 |
-| <http://localhost:8000/swagger/> | `swagger` — [Swagger UI](https://swagger.io/tools/swagger-ui/) for the API |
+| <http://localhost:3000/> | `frontend` — [React](https://react.dev/) + [Vite](https://vite.dev/) dev server (hot reload) |
+| <http://localhost:3000/api/health> | `backend` — [Express](https://expressjs.com/) + [Prisma](https://www.prisma.io/docs) on Node.js 24 |
+| <http://localhost:3000/swagger/> | `swagger` — [Swagger UI](https://swagger.io/tools/swagger-ui/) for the API |
 | — | `db` — PostgreSQL 18, used by the backend through Prisma |
 | <http://localhost:8080/> | Traefik dashboard (local only) |
 
@@ -42,7 +42,7 @@ Making your own repo from it? Click **Use this template**, then run
 - **Rootless [Podman](https://docs.podman.io/)** + compose — the whole stack
   from `docker-compose.yml`, no daemon, no `sudo`.
 - **[Traefik](https://doc.traefik.io/traefik/)** — one entrypoint on
-  `:8000`, routing by `traefik.*` labels on each service (`/` → web, `/api` →
+  `:3000`, routing by `traefik.*` labels on each service (`/` → web, `/api` →
   backend). Add a service + two labels and it is routed.
 
 ### Requirements
