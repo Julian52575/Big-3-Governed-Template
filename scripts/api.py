@@ -11,6 +11,11 @@ from pathlib import Path
 
 SPEC = Path(__file__).resolve().parent.parent / "backend" / "openapi.json"
 METHODS = {"get", "put", "post", "delete", "patch", "options", "head"}
+USAGE = """usage: just api [TERM...]
+  just api               list every endpoint
+  just api TERM          print the endpoints matching TERM (method, path or summary)
+  just api post /items   several words are matched as one phrase
+  just api --help        show this help"""
 
 
 def resolve(node, spec, seen=()):
@@ -29,7 +34,14 @@ def resolve(node, spec, seen=()):
 
 def main() -> int:
     spec = json.loads(SPEC.read_text(encoding="utf-8"))
-    term = " ".join(sys.argv[1:]).lower()
+    args = sys.argv[1:]
+    if args in (["-h"], ["--help"], ["help"]):
+        print(USAGE)
+        return 0
+    if any(a.startswith("-") for a in args):
+        print(f"unknown option: {' '.join(args)}\n{USAGE}", file=sys.stderr)
+        return 2
+    term = " ".join(args).lower()
     operations = [(method.upper(), path, operation)
                   for path, item in spec["paths"].items()
                   for method, operation in item.items() if method in METHODS]
@@ -40,7 +52,7 @@ def main() -> int:
     elif found:
         print(json.dumps({f"{m} {p}": resolve(o, spec) for m, p, o in found}, indent=2))
     else:
-        print(f"no operation matches '{term}'", file=sys.stderr)
+        print(f"no endpoint matches '{term}'\n{USAGE}", file=sys.stderr)
         return 1
     return 0
 
