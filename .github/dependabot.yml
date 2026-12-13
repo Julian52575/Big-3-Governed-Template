@@ -33,6 +33,10 @@ updates:
     commit-message:
       prefix: build
       include: scope
+    # A new Node major is a deliberate move to the next LTS, not a routine bump.
+    ignore:
+      - dependency-name: "*node"
+        update-types: ["version-update:semver-major"]
     groups:
       docker:
         patterns: ["*"]

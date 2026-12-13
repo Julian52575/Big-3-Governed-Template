@@ -118,6 +118,13 @@ Before opening: issue linked, PR title a Conventional Commit, branch rebased, `j
 touched `.github/`, tests and docs updated, AI-assisted changes reviewed line
 by line.
 
+#### Automated pull requests
+
+A PR counts as automated when its author is on the list in the workflow that
+exempts it, currently only `dependabot[bot]`. Branch names and labels are not
+used: anyone can imitate them. Such PRs skip the auto-draft and have no issue to
+link; they still need green checks and a review.
+
 ### 4. Releases
 
 Never by hand. release-please keeps a Release PR open with the next version
