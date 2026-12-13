@@ -129,8 +129,8 @@ sast:
 sast-report:
     @python3 .sast/bin/semgrep.py show
 
-# List the API's endpoints; with a term, print the matching ones in full
-api *term:
+# List the API's endpoints, or detail one: `just api get /items`
+api *args:
     @python3 scripts/api.py "$@"
 
 #### Lint

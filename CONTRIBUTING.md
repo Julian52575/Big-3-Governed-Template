@@ -96,8 +96,9 @@ fails when its paths and methods differ from the app's. Request and response
 bodies are not checked, so review those by hand.
 
 - Browse it at `/docs` on the running stack.
-- `just api` lists the endpoints; `just api items` prints the matching ones with
-  their schemas, which is the quickest way to hand them to a coding agent.
+- `just api [METHOD] [ENDPOINT]` lists the endpoints; with an endpoint, such as
+  `just api get /items`, it prints its schemas too, which is the quickest way to
+  hand it to a coding agent.
 
 ### 3. Pull requests
 
