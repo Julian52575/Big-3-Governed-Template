@@ -119,6 +119,16 @@ compose-diagnostic:
 glossary *term:
     @python3 scripts/glossary.py "$@"
 
+#### SAST
+
+# Run Semgrep (the rules CI uses); the report is saved in .sast/local/
+sast:
+    @python3 .sast/bin/semgrep.py scan --tool {{tool}}
+
+# Print the last `just sast` report and whether it matches the worktree
+sast-report:
+    @python3 .sast/bin/semgrep.py show
+
 #### Lint
 
 # Lint every workflow: syntax + shellcheck, security audit, schema

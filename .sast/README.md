@@ -5,7 +5,7 @@ Config, report scripts and committed reports for
 
 | Secret | Turns on |
 | ------ | -------- |
-| *(none)* | CodeQL on every ready PR and push to `main`; results in the run summary |
+| *(none)* | CodeQL and Semgrep on every ready PR and push to `main`; results in the run summary |
 | `SONARQUBE_TOKEN` | SonarQube Cloud scan + Quality Gate |
 | `SAST_REPORT_TOKEN` | committing reports to `.sast/report/` on each push to `main` |
 
@@ -15,10 +15,18 @@ Drafts and fork PRs are skipped and stay green. To make SAST block merges, add
 ```
 sonar-project.properties   SonarQube settings
 codeql-config.yml          CodeQL paths / query suite
+bin/semgrep.py             Semgrep scan and report, local and CI (p/default rules)
 bin/*-report.sh            turn each tool's output into report/<tool>/
 report/<tool>/             summary.md, badge.svg (embeddable), raw JSON/SARIF
 openssf/SCORECARD.md       weekly OpenSSF Scorecard summary (openssf-scorecard.yml)
 ```
+
+## Run it locally
+
+`just sast` runs the same Semgrep image and rules as CI (CodeQL runs in CI only)
+and saves the report in `.sast/local/semgrep/`, which git ignores. It is kept
+until the next run; `just sast-report` prints it again with the commit it was
+taken at, and says when the worktree has moved on.
 
 ## How reports are committed
 
