@@ -1,4 +1,8 @@
 <!-- `./adapt.py --rename` points the badge at your repository. -->
+[![CI](https://github.com/Julian52575/Big-3-Governed-Template/actions/workflows/ci.yml/badge.svg)](https://github.com/Julian52575/Big-3-Governed-Template/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
+[![Use this template](https://img.shields.io/badge/use%20this-template-2ea44f)](https://github.com/Julian52575/Big-3-Governed-Template/generate)
+[![Conventional Commits](https://img.shields.io/badge/Conventional%20Commits-1.0.0-yellow)](https://www.conventionalcommits.org)
 [![OpenSSF Scorecard](https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2FJulian52575%2FBig-3-Governed-Template%2Fmain%2F.readme-badges%2Fscorecard-badge.json)](.readme-badges/scorecard-results.json)
 
 # Nix + Just + Rootless Podman — The Big 3, governed
@@ -272,6 +276,12 @@ CONTRIBUTING.md, AGENTS.md
 
 Shared terms are defined in [docs/GLOSSARY.md](docs/GLOSSARY.md); search them
 with `just glossary <term>`.
+
+## License and credit
+
+[MIT](LICENSE): free to use and modify, keeping the copyright notice.
+
+Built from [Big-3-Governed-Template](https://github.com/Julian52575/Big-3-Governed-Template) by Julian Bottiglione. <!-- template-credit -->
 
 ## AI usage disclosure
 

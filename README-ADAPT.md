@@ -71,7 +71,9 @@ Each step also runs alone with its flag, and is skipped when already done.
 | `--sonar` | fills the SonarQube Cloud keys in `.sast/sonar-project.properties`, defaulting to SonarQube's own (`<owner>`, `<owner>_<repo>`) | both keys are set | the SonarQube job fails once its token is set |
 | `--signing` | proposes the four `git config --local` signing commands as one step, then `gh ssh-key add`; defaults to your configured signing key, else `~/.ssh/id_ed25519.pub` | `commit.gpgsign` and `user.signingkey` are set | commits are rejected by the hook |
 
-Still by hand: the README's title, intro, *Customising* section and © line,
+Still by hand: check `LICENSE` (the template is MIT: keep its copyright notice
+and add your own, or ask before relicensing) and keep the README's
+*Built from* credit line, which `--rename` leaves alone. Also the README's title, intro, *Customising* section and © line,
 and `"release-type"` in `release-please-config.json` (`simple` → e.g. `node`
 so `package.json` versions are bumped).
 
