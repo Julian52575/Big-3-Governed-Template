@@ -1,5 +1,38 @@
 # Changelog
 
+## [1.1.0](https://github.com/Julian52575/Big-3-Governed-Template/compare/1.0.0...1.1.0) (2026-12-13)
+
+
+### Features
+
+* **githooks:** refuse shadow 3-way merges between open PRs ([3c1b0f7](https://github.com/Julian52575/Big-3-Governed-Template/commit/3c1b0f79782000ccb90b4a49438a789fa3cc0004))
+* **governance:** squash-only merges on all branches, PR title and commit details as message ([7dfa261](https://github.com/Julian52575/Big-3-Governed-Template/commit/7dfa26165836c195e91dc2385a0cd862bbb89df8))
+* **nix:** warn when the nix store or podman storage exceeds 10 GiB ([ed6a601](https://github.com/Julian52575/Big-3-Governed-Template/commit/ed6a6011ef24b08cc4313952cd337d63bee63fd8))
+
+
+### Bug Fixes
+
+* **just:** fall back to docker when podman is not installed ([#49](https://github.com/Julian52575/Big-3-Governed-Template/issues/49)) ([88bbde5](https://github.com/Julian52575/Big-3-Governed-Template/commit/88bbde5b5e8372dc8d320ce0224199f141aa1009))
+* publish the proxy on port 3000 and print the app URL ([#45](https://github.com/Julian52575/Big-3-Governed-Template/issues/45)) ([4b4a446](https://github.com/Julian52575/Big-3-Governed-Template/commit/4b4a4462c79d83d0a13e1e48150830b1afb7bf86))
+
+
+### Performance Improvements
+
+* **nix:** check store size with nix path-info instead of du ([f04a6d7](https://github.com/Julian52575/Big-3-Governed-Template/commit/f04a6d7d08e52e68d9271e553fd5877a4a411cce))
+
+
+### Documentation
+
+* **adapt-report:** add feedback template, README and first two reports ([8d01a90](https://github.com/Julian52575/Big-3-Governed-Template/commit/8d01a90d877787eec2da0235f2c6352b095fb4e5))
+* add a generic security policy ([#36](https://github.com/Julian52575/Big-3-Governed-Template/issues/36)) ([4c46ba4](https://github.com/Julian52575/Big-3-Governed-Template/commit/4c46ba4ec1cd75f159621c0f690fec9b91610a61))
+* add a searchable glossary ([#33](https://github.com/Julian52575/Big-3-Governed-Template/issues/33)) ([33535d7](https://github.com/Julian52575/Big-3-Governed-Template/commit/33535d7eb8ad3db3e7cf0e7b5ca6af32e4f7b586))
+* add Google Chrome's Modern Web Guidance as a submodule ([#35](https://github.com/Julian52575/Big-3-Governed-Template/issues/35)) ([60e860c](https://github.com/Julian52575/Big-3-Governed-Template/commit/60e860c13669209fcaf89519bb6028847204f70f))
+* add OpenAPI reference with a Swagger UI and a drift check ([#47](https://github.com/Julian52575/Big-3-Governed-Template/issues/47)) ([5b7c476](https://github.com/Julian52575/Big-3-Governed-Template/commit/5b7c47690b30c1a520fcf0e17f498c0205c61de1))
+* add the MIT licence, credit line and README badges ([#34](https://github.com/Julian52575/Big-3-Governed-Template/issues/34)) ([e1da53f](https://github.com/Julian52575/Big-3-Governed-Template/commit/e1da53f1a510086b280bafa2f45e04f073b383db))
+* **agents:** use PEP 350 codetags for actionable comments ([e96d915](https://github.com/Julian52575/Big-3-Governed-Template/commit/e96d915740faf0e80292934655ec939e72b1397b))
+* **contributing:** allow single direct commits to main on solo projects ([7f10bb5](https://github.com/Julian52575/Big-3-Governed-Template/commit/7f10bb58aba3c22b4bbac52e4bfd884dac112ed3))
+* document lightweight codetags for every contributor ([#32](https://github.com/Julian52575/Big-3-Governed-Template/issues/32)) ([e0c693d](https://github.com/Julian52575/Big-3-Governed-Template/commit/e0c693d6d3f3faa7fbe198984fbaf06fdc8940db))
+
 ## 1.0.0 (2026-10-26)
 
 
