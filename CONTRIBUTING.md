@@ -63,6 +63,31 @@ with `git config hooks.requireSignature false`). It is only feedback —
 lives in both `.githooks/check-conventional-commit-msg` and
 `check-conventional-commit-pr-title.yml`; keep them identical.
 
+#### Codetags
+
+Code shows what it does, not what its author meant. When you knowingly leave
+something imperfect (a deadline, a refactor put off), tag it so the next
+person, or agent, knows. Write it in the file's own comment syntax:
+
+```
+# TODO: paginate once a user can have more than a few projects (#42)
+```
+
+`KEYWORD: why`, then the issue number if there is one. Author and date are left
+to `git blame`.
+
+| Keyword | Meaning |
+| ------- | ------- |
+| `TODO` | work still to be done |
+| `FIXME` | known to be wrong or fragile |
+| `BUG` | a defect with an open issue |
+| `HACK` | a deliberate workaround |
+| `XXX` | risky or unclear; look before changing |
+| `NOTE` | context a reader would otherwise miss |
+
+The keywords come from [PEP 350](https://peps.python.org/pep-0350/) (rejected);
+its metadata fields are not used.
+
 ### 3. Pull requests
 
 - Fill in the template and link the issue with `Closes #NNN`. The PR title
