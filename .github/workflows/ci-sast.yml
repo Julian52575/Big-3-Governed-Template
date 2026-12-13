@@ -8,6 +8,8 @@ name: ci-sast
 #   codeql           always on. Builds .sast/report/codeql/ from the SARIF and
 #                    fails on any error-severity alert. Nothing is uploaded to
 #                    code scanning, so no Advanced Security is needed.
+#   semgrep          always on, for the languages CodeQL misses (.sast/report/semgrep/).
+#                    Fails on any error-severity finding.
 #   sonarqube        SonarQube Cloud scan + Quality Gate (.sast/report/sonarqube/).
 #   commit-reports   push to main only: commits every report to main in one
 #                    `[skip ci]` commit, pushed with SAST_REPORT_TOKEN so a
@@ -132,6 +134,48 @@ jobs:
           echo "::error::CodeQL found error-severity alerts -- see the job summary"
           exit 1
 
+  semgrep:
+    name: Semgrep
+    needs: [guard]
+    if: needs.guard.outputs.run == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: step-security/harden-runner@dc2769abcc0fcfbadfc1df54081c1608579ef6b2 # v2.22.2
+        with:
+          egress-policy: audit
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Scan with Semgrep 1.189.0
+        run: |
+          mkdir -p .sast/report/semgrep
+          docker run --rm -v "$PWD:/src" -w /src \
+            semgrep/semgrep@sha256:2408c330d17e5454690bb878ecbe48161ca20dca131c763128f0dc4b01e27d40 \
+            semgrep scan --config p/default --metrics=off \
+            --sarif-output=.sast/report/semgrep/results.sarif
+
+      - name: Build the report
+        id: report
+        run: python3 .sast/bin/semgrep_report.py
+
+      - name: Stash the report for commit-reports
+        if: always() && github.ref == 'refs/heads/main'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: sast-report-semgrep
+          path: .sast/report/semgrep
+          retention-days: 1
+          if-no-files-found: ignore
+
+      - name: Enforce the gate
+        if: steps.report.outputs.gate == 'failed'
+        run: |
+          echo "::error::Semgrep found error-severity issues -- see the job summary"
+          exit 1
+
   sonarqube:
     name: SonarQube Cloud
     needs: [guard]
@@ -190,7 +234,7 @@ jobs:
   # Runs even if a tool job failed, so a red report still lands on main.
   commit-reports:
     name: Commit SAST reports
-    needs: [guard, codeql, sonarqube]
+    needs: [guard, codeql, semgrep, sonarqube]
     if: >-
       always() && github.event_name == 'push' && github.ref == 'refs/heads/main'
       && needs.guard.outputs.run == 'true' && needs.guard.outputs.commit == 'true'
@@ -250,7 +294,7 @@ jobs:
   # commit-reports on PRs); fails on failure/cancelled.
   ci-sast-required:
     if: always()
-    needs: [guard, codeql, sonarqube, commit-reports]
+    needs: [guard, codeql, semgrep, sonarqube, commit-reports]
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:

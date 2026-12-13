@@ -5,7 +5,7 @@ Config, report scripts and committed reports for
 
 | Secret | Turns on |
 | ------ | -------- |
-| *(none)* | CodeQL on every ready PR and push to `main`; results in the run summary |
+| *(none)* | CodeQL and Semgrep on every ready PR and push to `main`; results in the run summary |
 | `SONARQUBE_TOKEN` | SonarQube Cloud scan + Quality Gate |
 | `SAST_REPORT_TOKEN` | committing reports to `.sast/report/` on each push to `main` |
 
@@ -15,6 +15,7 @@ Drafts and fork PRs are skipped and stay green. To make SAST block merges, add
 ```
 sonar-project.properties   SonarQube settings
 codeql-config.yml          CodeQL paths / query suite
+bin/semgrep_report.py      Semgrep report (rules: the p/default registry set)
 bin/*-report.sh            turn each tool's output into report/<tool>/
 report/<tool>/             summary.md, badge.svg (embeddable), raw JSON/SARIF
 openssf/SCORECARD.md       weekly OpenSSF Scorecard summary (openssf-scorecard.yml)
