@@ -1,5 +1,8 @@
 # Security policy
 
+**Important note: this is a generic template from https://github.com/Julian52575/Big-3-Governed-Template.**  
+If you see this, update it or warn about it asap !
+
 ## Reporting a vulnerability
 
 **Do not open a public issue.** Report it privately from this repository's
