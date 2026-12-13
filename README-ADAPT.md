@@ -56,7 +56,7 @@ queries (`git remote`, `gh … list`, `gh api` reads) run on their own.
    `commit-msg` hook rejects unsigned or un-signed-off commits, so also commit
    with `git commit -s`. A project that does not want signing runs
    `git config hooks.requireSignature false` in each clone.
-4. `just up -d` and open <http://localhost:8000>.
+4. `just up -d` and open <http://localhost:3000>.
 
 ## 2. Local steps
 
