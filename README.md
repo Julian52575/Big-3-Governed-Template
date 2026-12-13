@@ -268,6 +268,11 @@ CONTRIBUTING.md, AGENTS.md
 - **No Traefik:** remove the `proxy` service and the labels, publish ports
   directly.
 
+## Glossary
+
+Shared terms are defined in [docs/GLOSSARY.md](docs/GLOSSARY.md); search them
+with `just glossary <term>`.
+
 ## AI usage disclosure
 
 Parts of this repository were drafted with Claude Code. Every AI-assisted
