@@ -117,7 +117,7 @@ compose-diagnostic:
 
 # Search the glossary; without a term, list every entry
 glossary *term:
-    @python3 scripts/glossary.py {{term}}
+    @python3 scripts/glossary.py "$@"
 
 #### Lint
 
