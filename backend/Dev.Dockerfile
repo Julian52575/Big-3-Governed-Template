@@ -1,6 +1,6 @@
 # Dev image: docker-compose.yml bind-mounts the source and nodemon restarts
 # on every save. node_modules stays in the image (a named volume in compose).
-FROM docker.io/library/node:24-slim
+FROM docker.io/library/node:25-slim
 WORKDIR /app
 RUN apt-get update \
  && apt-get install -y --no-install-recommends openssl \

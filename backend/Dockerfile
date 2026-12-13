@@ -1,7 +1,7 @@
 # Release image: npm ci and `prisma generate` in a build stage, then only
 # runtime files, run as the unprivileged `node` user. Migrations are applied
 # on start so the schema matches before the first request.
-FROM docker.io/library/node:24-slim AS build
+FROM docker.io/library/node:25-slim AS build
 WORKDIR /app
 RUN apt-get update \
  && apt-get install -y --no-install-recommends openssl \
@@ -13,7 +13,7 @@ COPY prisma ./prisma
 RUN npx prisma generate \
  && npm prune --omit=dev
 
-FROM docker.io/library/node:24-slim
+FROM docker.io/library/node:25-slim
 WORKDIR /app
 # Prisma's query engine links against OpenSSL.
 RUN apt-get update \

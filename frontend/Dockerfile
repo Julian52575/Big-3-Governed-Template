@@ -1,13 +1,13 @@
 # Release image: `vite build` in a build stage, then only the static dist/
 # served by `serve` on :3000 as the unprivileged `node` user.
-FROM docker.io/library/node:24-slim AS build
+FROM docker.io/library/node:25-slim AS build
 WORKDIR /app
 COPY package.json package-lock.json ./
 RUN npm ci
 COPY . .
 RUN npm run build
 
-FROM docker.io/library/node:24-slim
+FROM docker.io/library/node:25-slim
 WORKDIR /app
 RUN npm install -g serve@14.2.6 \
  && npm cache clean --force
