@@ -27,6 +27,7 @@ Thanks to this template and after running the adoption script, your repository w
 Benefits:
 - 📈 **Reduced time-to-market**: Working time is spent only on developing the app !
 - 🧠 **Reduced headaches**: Common commands are exposed through just binding, tests included !
+- 🥗 **Frictionless Governance**: Tests feedback is easily accessible, fast and trustworthy ! Developers don't have to overthink it since they can verify it whenever !    
 - 🤓 **All collaborators are equal**: The entire project is self-contained here, from code to configs to dependencies to knowledge  !
 - 📚 **Modern knowledge**: COLLABORATOR.md is packed with best practices rules, and external guidelines are kept-up-to-date, like Google Chrome's modern web guidance !
 - ⏩ **Painless Automated adoption**: A script and a README are provided to help you adopt this template ! 
