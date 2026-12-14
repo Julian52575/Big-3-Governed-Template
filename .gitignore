@@ -23,7 +23,7 @@ result-*
 db_backup_*.dump
 db_backup_*.sql
 
-# --- python (adapt.py) -------------------------------------------
+# --- python (adopt.py) -------------------------------------------
 __pycache__/
 
 # --- `just compose-diagnostic` reports --------------------------------

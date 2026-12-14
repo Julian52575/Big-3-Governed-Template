@@ -1,9 +1,9 @@
 # Feedback on Big-3-Governed-Template
 
-Written after adapting the template to Prompter, a private, local web app
+Written after adopting the template to Prompter, a private, local web app
 (the "Prompt Builder" spec). The deliverable is **one self-contained HTML
 file** (Vite + Preact + TypeScript, opened from `file://`). There is no
-server, no database and no container image to ship. The adaptation was done
+server, no database and no container image to ship. The adoption was done
 by an AI agent (Claude Code), with the user's spec and the request to "drop
 what is unnecessary".
 
@@ -30,7 +30,7 @@ are referenced from many places.
   worked on the first commit with no setup beyond `git commit -s`.
 - **Compose conventions.** Named volumes, the 1-second healthcheck and
   publishing on `127.0.0.1` were easy to keep for a single dev container.
-- **`AGENTS.md` / `README-ADAPT.md`** told the agent what each piece is for,
+- **`AGENTS.md` / `README-ADOPT.md`** told the agent what each piece is for,
   which made it clear what could be dropped safely.
 
 ## Main problem: the demo stack is spread across the repository
@@ -52,22 +52,22 @@ fixed in:
 | `scripts/compose_diagnostic.py` | Traefik dashboard and route checks |
 | `.sast/sonar-project.properties`, `.sast/codeql-config.yml` | `backend/` paths |
 | `.gitignore` | `db_backup_*` |
-| `README.md`, `CONTRIBUTING.md`, `README-ADAPT.md` | URLs, tables, cosign example, Prisma instructions |
+| `README.md`, `CONTRIBUTING.md`, `README-ADOPT.md` | URLs, tables, cosign example, Prisma instructions |
 | `AGENTS.md` | describes `backend/` as a placeholder |
 
 Nothing broke silently, but only because the agent grepped for `backend`,
 `traefik`, `postgres`, `ghcr`, `database` and `prisma` across the repository.
-A human adapting by hand would likely miss some (the `_pre-nuke` hook that
+A human adopting by hand would likely miss some (the `_pre-nuke` hook that
 dumps a database which no longer exists, for example).
 
 **Suggestions:**
 
-1. Give `adapt.py` a profile option, e.g. `--profile static|web|fullstack`,
+1. Give `adopt.py` a profile option, e.g. `--profile static|web|fullstack`,
    or separate `--drop-backend`, `--drop-db`, `--drop-proxy` and
    `--drop-images` flags. Each would remove the files, recipes, env keys, CI
    jobs and doc sections it owns.
 2. Until then, add a **"Removing parts of the demo stack"** checklist to
-   README-ADAPT.md listing every file above per component (database, backend,
+   README-ADOPT.md listing every file above per component (database, backend,
    proxy, image release).
 3. Mark the demo-only lines with a grep-able tag such as `# DEMO-STACK`, so
    `grep -rn DEMO-STACK` shows everything to review.
@@ -121,8 +121,8 @@ gap; the DokKodi report already noted that adding Node takes one file.
 ### `AGENTS.md` is written for the template repository
 
 It says so itself and asks the agent to tell the user to rewrite it. That
-works, but after adaptation the file still documents placeholders that no
-longer exist. `adapt.py` could swap in a project-oriented `AGENTS.md`
+works, but after adoption the file still documents placeholders that no
+longer exist. `adopt.py` could swap in a project-oriented `AGENTS.md`
 skeleton that keeps only the rules that still apply (commits, workflow
 hardening, Nix pinning).
 
@@ -141,7 +141,7 @@ hardening, Nix pinning).
 
 ## Suggested priority
 
-1. A checklist (or `adapt.py` profiles) for removing the database, backend,
+1. A checklist (or `adopt.py` profiles) for removing the database, backend,
    proxy and image release. This was the biggest time cost.
 2. A generic `release-build.yml` (attach artifacts to the release) next to
    `release-to-ghcr.yml`.

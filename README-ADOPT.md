@@ -1,33 +1,33 @@
-# Adapting this template
+# Adopting this template
 
 Everything to do after **Use this template** so the dev shell, CI, releases
-and governance work in your repository. **`adapt.py`** does most of it in one
+and governance work in your repository. **`adopt.py`** does most of it in one
 pass; this page says what each step changes, and what is left to do by hand.
 
-`adapt.py` uses only the Python standard library (3.9+) and is not part of
+`adopt.py` uses only the Python standard library (3.9+) and is not part of
 the dev shell. Without a host `python3`, run it as
-`nix shell nixpkgs#python3 -c ./adapt.py`. The GitHub steps need
+`nix shell nixpkgs#python3 -c ./adopt.py`. The GitHub steps need
 [`gh`](https://cli.github.com/) authenticated as a repo admin; without it they
 are skipped and the rest still runs.
 
 **Prefer to be walked through it?** A local AI coding agent (Claude Code,
 Codex, Copilot, …) opened in this repository can guide you: ask it to *"follow
-README-ADAPT.md to set up this repository"*. `AGENTS.md` tells it to do so;
-it explains each step, runs `adapt.py` with you, and shows every command
-before running it. Secret values are still yours to type into `adapt.py` —
+README-ADOPT.md to set up this repository"*. `AGENTS.md` tells it to do so;
+it explains each step, runs `adopt.py` with you, and shows every command
+before running it. Secret values are still yours to type into `adopt.py` —
 never paste them into the agent's chat.
 
 ## Pick how much it asks
 
 | You are… | Run | It asks | Commands |
 | -------- | --- | ------- | -------- |
-| **trusting**: provide only what it cannot find | `./adapt.py --trust` | only what it cannot detect: the conduct contact and secret values | run without asking |
-| **laid-back**: guided through everything | `./adapt.py` | every question, with the detected value as default | each one shown, runs only on `y` |
-| **doubtful**: see the commands, run the ones you want | `./adapt.py --print-cmd` (add `--dry-run` to edit no file either) | every question | none run; all printed again at the end, ready to copy |
-| **short on time**: everything in one pass | `./adapt.py --accept-cmd` | every question | run without asking |
+| **trusting**: provide only what it cannot find | `./adopt.py --trust` | only what it cannot detect: the conduct contact and secret values | run without asking |
+| **laid-back**: guided through everything | `./adopt.py` | every question, with the detected value as default | each one shown, runs only on `y` |
+| **doubtful**: see the commands, run the ones you want | `./adopt.py --print-cmd` (add `--dry-run` to edit no file either) | every question | none run; all printed again at the end, ready to copy |
+| **short on time**: everything in one pass | `./adopt.py --accept-cmd` | every question | run without asking |
 
 Every mode runs the local steps, then the GitHub steps, then the final check.
-**Already-adapted fields are detected and skipped** — the owner/repo is
+**Already-adopted fields are detected and skipped** — the owner/repo is
 replaced, the version is not `0.0.0`, the contact or SonarQube keys are
 filled, signing is configured, a secret is set, the ruleset is in place — so
 re-running is safe and only asks about what is left. Then review the file
@@ -35,7 +35,7 @@ changes with `git diff` and commit them (`git commit -s`).
 
 Other options: a single step flag (`--rename`, `--gh-vars`, …) runs only that
 step; `--yes` never asks and prints commands unless `--accept-cmd`;
-`--workflow` only checks. `./adapt.py --help` lists them all.
+`--workflow` only checks. `./adopt.py --help` lists them all.
 
 **Commands that change something** (`git config`, `ssh-keygen`, `gh … set`,
 `apply-governance.sh`) are always printed before they run. Secret values are
@@ -50,7 +50,7 @@ queries (`git remote`, `gh … list`, `gh api` reads) run on their own.
    (`podman machine init && podman machine start`).
 2. `nix develop` (or `direnv allow`). This creates `.env`, generates every
    `change-me-*` secret, and enables the git hooks.
-3. `./adapt.py --signing` sets up SSH **commit signing** for this clone only
+3. `./adopt.py --signing` sets up SSH **commit signing** for this clone only
    (`git config --local`): pick an existing key or generate one, and
    optionally register it on GitHub as a *Signing Key* through `gh`. The
    `commit-msg` hook rejects unsigned or un-signed-off commits, so also commit
@@ -122,7 +122,7 @@ Then, by hand:
 - **SAST as a merge gate** *(optional)*: add `{ "context": "ci-sast-required" }`
   to `required_status_checks` in the same file and re-run `--governance`.
 
-## 4. Check: `./adapt.py --workflow`
+## 4. Check: `./adopt.py --workflow`
 
 Reports `ok`, `warn` or `FAIL` for: the `origin` remote, leftover template
 references and results, the manifest version, the Code of Conduct contact,

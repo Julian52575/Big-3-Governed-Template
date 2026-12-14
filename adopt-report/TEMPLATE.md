@@ -1,14 +1,14 @@
 # Feedback on Big-3-Governed-Template
 
 <!--
-Copy this file to adapt-report/<Project>-TEMPLATE-ADAPT-FEEDBACK.md and fill it in.
+Copy this file to adopt-report/<Project>-TEMPLATE-ADOPT-FEEDBACK.md and fill it in.
 Delete any section that does not apply, and these comments when done.
 Name the file, recipe, job or flag each time: "ci.yml `stack` job" helps more than "CI".
 -->
 
-Written after adapting the template to <Project>, <one sentence: what it is>.
+Written after adopting the template to <Project>, <one sentence: what it is>.
 The deliverable is <container images | desktop/mobile app | static file |
-binary | package | ...>. <Kept: ... Dropped: ...>. The adaptation was done
+binary | package | ...>. <Kept: ... Dropped: ...>. The adoption was done
 <by hand | by an AI agent (name it), with these instructions: "...">.
 
 Result: <one or two sentences: what carried over, and what cost the most time>.
@@ -31,7 +31,7 @@ Result: <one or two sentences: what carried over, and what cost the most time>.
 
 **Suggestions:**
 
-1. <Concrete change to the template or adapt.py.>
+1. <Concrete change to the template or adopt.py.>
 
 ## Other findings
 

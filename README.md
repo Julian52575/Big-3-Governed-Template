@@ -1,4 +1,4 @@
-<!-- `./adapt.py --rename` points the badge at your repository. -->
+<!-- `./adopt.py --rename` points the badge at your repository. -->
 [![CI](https://github.com/Julian52575/Big-3-Governed-Template/actions/workflows/ci.yml/badge.svg)](https://github.com/Julian52575/Big-3-Governed-Template/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
 [![Use this template](https://img.shields.io/badge/use%20this-template-2ea44f)](https://github.com/Julian52575/Big-3-Governed-Template/generate)
@@ -51,7 +51,7 @@ just               # list every command
 | <http://localhost:8080/> | Traefik dashboard (local only) |
 
 Making your own repo from it? Click **Use this template**, then run
-`./adapt.py` and follow **[README-ADAPT.md](README-ADAPT.md)**.
+`./adopt.py` and follow **[README-ADOPT.md](README-ADOPT.md)**.
 
 ## The stack
 
@@ -267,7 +267,7 @@ backend/                               Express + Prisma placeholder (Jest, super
 scripts/apply-governance.sh            applies the repository settings
 release-please-config.json, .release-please-manifest.json
 docs/troubleshooting/                  incident log, one subfolder per area
-adapt.py, README-ADAPT.md              guided adaptation of a new repository
+adopt.py, README-ADOPT.md              guided adoption of a new repository
 CONTRIBUTING.md, AGENTS.md
 ```
 

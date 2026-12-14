@@ -101,4 +101,4 @@ CATTOOL=$(command -v lolcat >/dev/null 2>&1 && echo lolcat || echo cat)
 echo
 echo "==> Done. Review at: https://github.com/$repo/settings/rules" | $CATTOOL
 echo
-echo "    Next: ./adapt.py --gh-vars to set secrets, ./adapt.py --workflow to check." | $CATTOOL
+echo "    Next: ./adopt.py --gh-vars to set secrets, ./adopt.py --workflow to check." | $CATTOOL

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Adapt a repository created from the Big-3 template.
+"""Adopt a repository created from the Big-3 template.
 
 Run from the repository root. With no step flag, runs everything in one pass:
 the local steps, the GitHub steps (when gh can reach the repository) and the
@@ -217,8 +217,8 @@ def tracked_text_files() -> list[Path]:
     files = []
     for name in git("ls-files").splitlines():
         path = Path(name)
-        # README-ADAPT.md documents the placeholders themselves
-        if path.name in ("adapt.py", "README-ADAPT.md", "package-lock.json") or not path.is_file():
+        # README-ADOPT.md documents the placeholders themselves
+        if path.name in ("adopt.py", "README-ADOPT.md", "package-lock.json") or not path.is_file():
             continue
         if name in TEMPLATE_FILES:  # generated results: --clean deletes them
             continue
@@ -515,25 +515,25 @@ GITHUB_STEPS = [("gh_vars", step_gh_vars), ("governance", step_governance)]
 
 def main() -> int:
     parser = argparse.ArgumentParser(
-        prog="adapt.py",
+        prog="adopt.py",
         description=__doc__.split("\n\n", 1)[0],
         formatter_class=argparse.RawDescriptionHelpFormatter,
         epilog="""\
 which one fits you:
-  ./adapt.py                 guided: asks every question, you accept each command
-  ./adapt.py --trust         uses what it detects, runs commands, asks only for
+  ./adopt.py                 guided: asks every question, you accept each command
+  ./adopt.py --trust         uses what it detects, runs commands, asks only for
                              what it cannot find (contact, secret values)
-  ./adapt.py --print-cmd     runs no command; prints the ones you choose to run
+  ./adopt.py --print-cmd     runs no command; prints the ones you choose to run
                              (add --dry-run to change no file either)
-  ./adapt.py --accept-cmd    everything in one pass, no command confirmations
+  ./adopt.py --accept-cmd    everything in one pass, no command confirmations
 
 single steps:
-  ./adapt.py --rename --yes  only rewrite owner/repo from origin, no questions
-  ./adapt.py --gh-vars       set the missing Actions secrets and variables
-  ./adapt.py --workflow      check the result; exit status 1 on a failure
+  ./adopt.py --rename --yes  only rewrite owner/repo from origin, no questions
+  ./adopt.py --gh-vars       set the missing Actions secrets and variables
+  ./adopt.py --workflow      check the result; exit status 1 on a failure
 
-Already-adapted fields are detected and skipped, so re-running is safe.
-See README-ADAPT.md for what each step changes.""",
+Already-adopted fields are detected and skipped, so re-running is safe.
+See README-ADOPT.md for what each step changes.""",
     )
     steps = parser.add_argument_group("local steps (default: every step, then GitHub, then --workflow)")
     steps.add_argument("--clean", action="store_true", help="delete the template's generated results")
@@ -590,7 +590,7 @@ See README-ADAPT.md for what each step changes.""",
                 return 1
             if problem:
                 heading("GitHub steps")
-                print(f"  skipped: {problem}\n  Fix it, then run ./adapt.py again (finished steps are skipped).")
+                print(f"  skipped: {problem}\n  Fix it, then run ./adopt.py again (finished steps are skipped).")
             else:
                 for fn in chosen_github:
                     fn(ui, slug)
