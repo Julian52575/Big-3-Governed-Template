@@ -31,3 +31,6 @@ __pycache__/
 
 # --- left behind if `just api-generate` fails --------------------
 backend/openapi.json.tmp
+
+# --- WSL artefacts ----------------------------------------------
+*:Zone.Identifier

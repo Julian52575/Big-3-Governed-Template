@@ -5,13 +5,34 @@
 [![Conventional Commits](https://img.shields.io/badge/Conventional%20Commits-1.0.0-yellow)](https://www.conventionalcommits.org)
 [![OpenSSF Scorecard](https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2FJulian52575%2FBig-3-Governed-Template%2Fmain%2F.readme-badges%2Fscorecard-badge.json)](.readme-badges/scorecard-results.json)
 
-# Nix + Just + Rootless Podman — The Big 3, governed
 
-<img width="653" height="758" alt="Big3NixPodJust" src="https://github.com/user-attachments/assets/0044d938-f98a-44a2-9057-2fa8246e9a1a" />
+# Nix + Just + Podman x Reproducible environment x Automated tools x Governance documentation
+
+<img width="150" height="187" alt="Big3NixPodJust" src="https://github.com/user-attachments/assets/0044d938-f98a-44a2-9057-2fa8246e9a1a" />
 
 A GitHub **template repository**: install Nix, clone, and you get a
 multi-service dev environment that is identical on every Linux or macOS
-machine — plus hardened CI and repository governance out of the box.
+machine — plus hardened CI, automation tools and repository governance out of the box.  
+Windows user, unfortunately, do not have access to nix ~~unless using WSL~~, but docker, just and the github tools work "just" 😉 fine !  
+
+## The TLDR
+
+Have you ever heard of _["yak shaving"](https://en.wiktionary.org/wiki/yak_shaving)_ or _["when you're up to your neck in alligators, it's hard to remember that your initial objective was to drain the swamp"](https://en.wiktionary.org/wiki/when_you%27re_up_to_your_neck_in_alligators,_it%27s_hard_to_remember_that_your_initial_objective_was_to_drain_the_swamp#English)_ is ?  
+Here is an example, courtesy of Hal:  
+
+<img width="240" height="180" alt="Hal changes a lightbulb" src="./docs/yak_shaving_example.gif" />  
+
+Thanks to this template and after running the adoption script, your repository will contain the development tools and processes so your collaborators (AI agents included) can start right ahead!    
+
+Benefits:
+- 📈 **Reduced time-to-market**: Working time is spent only on developing the app !
+- 🧠 **Reduced headaches**: Common commands are exposed through just binding, tests included !
+- 🤓 **All collaborators are equal**: The entire project is self-contained here, from code to configs to dependencies to knowledge  !
+- 📚 **Modern knowledge**: COLLABORATOR.md is packed with best practices rules, and external guidelines are kept-up-to-date, like Google Chrome's modern web guidance !
+- ⏩ **Painless Automated adoption**: A script and a README are provided to help you adopt this template ! 
+- 🤑 **Free**: Steal my profesional-level hard work for free !
+
+**Most developers hates DevOpsing and testing, let this template do it for you !**    
 
 ## Quick start
 
