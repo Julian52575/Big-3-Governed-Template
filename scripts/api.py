@@ -11,11 +11,11 @@ from pathlib import Path
 
 SPEC = Path(__file__).resolve().parent.parent / "backend" / "openapi.json"
 METHODS = {"get", "put", "post", "delete", "patch", "options", "head"}
-USAGE = """usage: just api [METHOD] [ENDPOINT]
-  just api                list every endpoint
-  just api post           list the POST endpoints
-  just api /items         details of every method on /items
-  just api get /items     details of GET /items
+USAGE = """usage: just doc_api [METHOD] [ENDPOINT]
+  just doc_api                list every endpoint
+  just doc_api post           list the POST endpoints
+  just doc_api /items         details of every method on /items
+  just doc_api get /items     details of GET /items
 METHOD is get, put, post, delete, patch, options or head.
 ENDPOINT is the full path as listed, such as /items."""
 

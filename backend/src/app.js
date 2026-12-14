@@ -14,7 +14,7 @@ const app = express();
 app.use(express.json());
 
 // Traefik strips the /api prefix, so routes are mounted at the root.
-// Declare them with route(), then run `just api-generate`.
+// Declare them with route(), then run `just doc_api-generate`.
 route(app, "get", "/health", {
   summary: "Liveness check",
   responses: { 200: { description: "The API is up", schema: z.object({ status: z.string() }) } },

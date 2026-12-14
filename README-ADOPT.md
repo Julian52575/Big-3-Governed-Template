@@ -56,7 +56,7 @@ queries (`git remote`, `gh … list`, `gh api` reads) run on their own.
    `commit-msg` hook rejects unsigned or un-signed-off commits, so also commit
    with `git commit -s`. A project that does not want signing runs
    `git config hooks.requireSignature false` in each clone.
-4. `just up -d` and open <http://localhost:3000>.
+4. `just dev_up -d` and open <http://localhost:3000>.
 
 ## 2. Local steps
 
@@ -152,7 +152,7 @@ their own), `openssf-scorecard.yml`.
 
 Keep `ci-required`'s `needs:` list in `ci.yml` in step with your jobs: a job
 is only mandatory once it is listed there. When you add a workflow, follow the
-rules in `AGENTS.md` and run `just lint-workflows`.
+rules in `AGENTS.md` and run `just test_lint-workflows`.
 
 ## 6. Your application
 

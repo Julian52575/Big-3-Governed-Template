@@ -18,7 +18,7 @@
     {
       devShells = forAllSystems (pkgs: unstable: {
         default = pkgs.mkShellNoCC {
-          # Everything a bare `nix develop` needs so `just up` works with no
+          # Everything a bare `nix develop` needs so `just dev_up` works with no
           # host container packages installed. Add project tooling here.
           # Pinned tools first, so they win on PATH over any nixpkgs copy.
           packages = import ./nix/tools.nix { inherit pkgs unstable; } ++ (with pkgs; [

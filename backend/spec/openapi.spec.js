@@ -22,6 +22,6 @@ test("openapi.json documents exactly the routes the app serves", () => {
   expect(documented.sort()).toEqual(served.sort());
 });
 
-test("openapi.json is up to date (run `just api-generate`)", () => {
+test("openapi.json is up to date (run `just doc_api-generate`)", () => {
   expect(spec).toEqual(JSON.parse(JSON.stringify(build(app))));
 });

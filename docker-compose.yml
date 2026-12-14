@@ -11,15 +11,15 @@
 # This file is for local development: frontend and backend build from their
 # Dev.Dockerfile and bind-mount their source for hot reload; node_modules
 # lives in a named volume (<service>-node-modules) so the host's copy never
-# shadows the image's; `just rebuild <service>` resets it.
+# shadows the image's; `just dev_rebuild <service>` resets it.
 # Release images build from each folder's Dockerfile. After changing a
-# Dev.Dockerfile or package.json, run `just rebuild <service>`. Healthchecks
+# Dev.Dockerfile or package.json, run `just dev_rebuild <service>`. Healthchecks
 # poll every second so `up --wait` and `depends_on` return as soon as a
 # service is ready. Write them as CMD-SHELL strings: podman-compose re-quotes
 # CMD arrays and breaks inline code.
 #
 # Every volume is named (listed under `volumes:` at the end): an anonymous one
-# escapes `just compose-diagnostic` and the project's cleanup. That includes
+# escapes `just other_compose-diagnostic` and the project's cleanup. That includes
 # paths an image declares with VOLUME (postgres: /var/lib/postgresql) -- mount
 # a named volume there. CI's `stack` job fails on any anonymous volume.
 

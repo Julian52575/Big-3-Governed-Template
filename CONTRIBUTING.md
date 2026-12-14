@@ -9,7 +9,7 @@ the [Code of Conduct](CODE_OF_CONDUCT.md).
 
 1. `nix develop` (or `direnv allow`): creates `.env`, fills `change-me-*`
    secrets, enables the git hooks.
-2. `just up -d`, then open <http://localhost:3000>.
+2. `just dev_up -d`, then open <http://localhost:3000>.
 
 Without Nix: `cp .env.example .env`, install `just` and Podman or Docker, and
 run `git config core.hooksPath .githooks`.
@@ -92,13 +92,13 @@ its metadata fields are not used.
 
 `backend/openapi.json` ([OpenAPI](https://spec.openapis.org/oas/latest.html))
 describes the API. Don't edit it by hand: declare each route with `route()`
-(`backend/src/route.js`), run `just api-generate` and commit the result. A
+(`backend/src/route.js`), run `just doc_api-generate` and commit the result. A
 backend test fails when the file is stale or a route skips `route()`. A project
 that replaces the backend keeps the recipe and supplies its own generator.
 
 - Browse it at `/swagger` on the running stack.
-- `just api [METHOD] [ENDPOINT]` lists the endpoints; with an endpoint, such as
-  `just api get /items`, it prints its schemas too, which is the quickest way to
+- `just doc_api [METHOD] [ENDPOINT]` lists the endpoints; with an endpoint, such as
+  `just doc_api get /items`, it prints its schemas too, which is the quickest way to
   hand it to a coding agent.
 
 ### 3. Pull requests
@@ -122,12 +122,12 @@ that replaces the backend keeps the recipe and supplies its own generator.
 | `ci-required` ← `node` | each Node.js service lints, tests and builds | `npm run lint && npm test` in its folder |
 | `ci-required` ← `dockerfile-lint` | hadolint on every Dockerfile | `hadolint <file>` |
 | `ci-required` ← `compose-lint` | compose file resolves | `podman-compose config` |
-| `ci-required` ← `workflow-lint`, `zizmor` | workflows lint clean and pass the security audit | `just lint-workflows` |
+| `ci-required` ← `workflow-lint`, `zizmor` | workflows lint clean and pass the security audit | `just test_lint-workflows` |
 | `ci-required` ← `dependencies-audit` | no Critical/High and fewer than 5 Moderate+Low advisories | bump the dependency |
-| `ci-required` ← `stack` | the stack boots and every route answers | `just up -d && just logs` |
+| `ci-required` ← `stack` | the stack boots and every route answers | `just dev_up -d && just dev_logs` |
 | `ci-sast-required` (opt-in) | no CodeQL error; SonarQube gate passes | see [`.sast/README.md`](.sast/README.md) |
 
-Before opening: issue linked, PR title a Conventional Commit, branch rebased, `just lint-workflows` run if you
+Before opening: issue linked, PR title a Conventional Commit, branch rebased, `just test_lint-workflows` run if you
 touched `.github/`, tests and docs updated, AI-assisted changes reviewed line
 by line.
 
@@ -152,7 +152,7 @@ commit SHAs) and `jq`.
 
 ## Troubleshooting
 
-**Stack not working?** Run `just compose-diagnostic` first. It checks the
+**Stack not working?** Run `just other_compose-diagnostic` first. It checks the
 container tool, `.env`, the compose file, each container's state, health and
 logs, the host ports, Traefik's routes and the disk, then lists what looks
 wrong in plain words. The full report (logs and state) is saved as
@@ -178,7 +178,7 @@ instead of a new file; link related entries by relative path. Example:
 ```markdown
 # Podman "Not a directory" when starting the stack
 
-**Error:** `just up` fails with `mount ... not a directory` on every container.
+**Error:** `just dev_up` fails with `mount ... not a directory` on every container.
 
 **Occurrences:** 2026-01-01 (WSL2, repo under /mnt/c).
 

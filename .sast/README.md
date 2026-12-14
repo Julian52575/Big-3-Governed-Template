@@ -23,9 +23,9 @@ openssf/SCORECARD.md       weekly OpenSSF Scorecard summary (openssf-scorecard.y
 
 ## Run it locally
 
-`just sast` runs the same Semgrep image and rules as CI (CodeQL runs in CI only)
+`just test_sast` runs the same Semgrep image and rules as CI (CodeQL runs in CI only)
 and saves the report in `.sast/local/semgrep/`, which git ignores. It is kept
-until the next run; `just sast-report` prints it again with the commit it was
+until the next run; `just test_sast-report` prints it again with the commit it was
 taken at, and says when the worktree has moved on.
 
 ## How reports are committed

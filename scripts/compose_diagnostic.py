@@ -6,7 +6,7 @@ health checks, logs, ports, disk, Traefik routes), explains what looks wrong
 in plain words, and saves everything as Markdown. Values from .env are masked
 in the whole report, so it can be pasted into an issue.
 
-Usually run as `just compose-diagnostic`. Standard library only; Python 3.9+.
+Usually run as `just other_compose-diagnostic`. Standard library only; Python 3.9+.
 """
 
 from __future__ import annotations
@@ -185,7 +185,7 @@ def check_containers(rep: Report, tool: str, compose: list[str], root: Path, ser
     containers = inspect_containers(tool, root)
     running = set()
     if not containers:
-        rep.problem("No container of this project exists: start the stack with `just up -d`.")
+        rep.problem("No container of this project exists: start the stack with `just dev_up -d`.")
         return running
     seen = set()
     for c in containers:
@@ -207,7 +207,7 @@ def check_containers(rep: Report, tool: str, compose: list[str], root: Path, ser
                         f"Last health check said: {last[:200] or '(nothing)'}")
         for path in anonymous_volumes(tool, c, project_name(root)):
             rep.problem(f"`{service}` stores `{path}` in an anonymous volume, which this report cannot list "
-                        "and `just nuke` may leave behind: mount a named volume there in `docker-compose.yml`.")
+                        "and `just dev_nuke` may leave behind: mount a named volume there in `docker-compose.yml`.")
         if health.get("Status") == "starting":
             rep.problem(f"`{service}` has not passed its health check yet: wait a few seconds and re-run, "
                         "or read its logs if it stays like this.")
@@ -221,7 +221,7 @@ def check_containers(rep: Report, tool: str, compose: list[str], root: Path, ser
         rep.section(f"logs: {service} ({status}{', ' + health['Status'] if health.get('Status') else ''})",
                     logs or "(no output)", f"{tool} logs --tail {LOG_LINES} {name}")
     for service in sorted(set(services) - seen):
-        rep.problem(f"`{service}` has no container: `just up -d` creates it, or `just rebuild {service}`.")
+        rep.problem(f"`{service}` has no container: `just dev_up -d` creates it, or `just dev_rebuild {service}`.")
     return running
 
 

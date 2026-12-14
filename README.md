@@ -38,7 +38,7 @@ Benefits:
 
 ```bash
 nix develop        # enter the dev shell (first run downloads the tools)
-just up -d         # start the stack in the background
+just dev_up -d         # start the stack in the background
 just               # list every command
 ```
 
@@ -184,16 +184,16 @@ Windows).
 
 | command | purpose |
 | ------- | ------- |
-| `just up [-d]` | start the stack (`-d` recommended: Ctrl-C on an attached `podman-compose up` can leave processes behind) |
-| `just down` | stop the stack, keep volumes |
-| `just ps` / `just logs [svc]` | status / follow logs |
-| `just exec <svc> <cmd…>` / `just sh <svc>` / `just attach <svc>` | run a command / shell / attach to a running service |
-| `just rebuild <svc>` | rebuild one service from scratch, the rest keep running |
-| `just rm` | stop the stack and delete its images (next `up` rebuilds) |
-| `just nuke` | also delete volumes (asks first; refuses on `main` or a release tag unless `NUKE_ANYWAY=1`) |
-| `just compose-diagnostic` | diagnose a broken stack: prints what looks wrong in plain words; the full report (logs, state) goes to `.compose-diagnostic-<time>.md` to share, credentials masked |
-| `just lint-workflows` | actionlint + zizmor + schema check, as CI does |
-| `just database-dump` / `database-pipe <file>` | Postgres backup/restore in `pg_dump -Fc` format (`db_backup_<timestamp>.dump`, gitignored) |
+| `just dev_up [-d]` | start the stack (`-d` recommended: Ctrl-C on an attached `podman-compose up` can leave processes behind) |
+| `just dev_down` | stop the stack, keep volumes |
+| `just dev_ps` / `just dev_logs [svc]` | status / follow logs |
+| `just dev_exec <svc> <cmd…>` / `just dev_sh <svc>` / `just dev_attach <svc>` | run a command / shell / attach to a running service |
+| `just dev_rebuild <svc>` | rebuild one service from scratch, the rest keep running |
+| `just dev_rm` | stop the stack and delete its images (next `dev_up` rebuilds) |
+| `just dev_nuke` | also delete volumes (asks first; refuses on `main` or a release tag unless `NUKE_ANYWAY=1`) |
+| `just other_compose-diagnostic` | diagnose a broken stack: prints what looks wrong in plain words; the full report (logs, state) goes to `.compose-diagnostic-<time>.md` to share, credentials masked |
+| `just test_lint-workflows` | actionlint + zizmor + schema check, as CI does |
+| `just dev_database-dump` / `dev_database-pipe <file>` | Postgres backup/restore in `pg_dump -Fc` format (`db_backup_<timestamp>.dump`, gitignored) |
 
 ## Governance
 
@@ -284,11 +284,11 @@ CONTRIBUTING.md, AGENTS.md
   replace them. Each has a release `Dockerfile` and a `Dev.Dockerfile` whose
   source is bind-mounted, with `node_modules` in a named volume
   (`<service>-node-modules`). After changing `package.json` or a
-  `Dev.Dockerfile`, run `just rebuild <svc>`; it also resets that volume.
+  `Dev.Dockerfile`, run `just dev_rebuild <svc>`; it also resets that volume.
   Keep the 1-second healthchecks and `traefik.*` labels (or `ports:` bound to
   `127.0.0.1`).
 - **Database schema:** edit `backend/prisma/schema.prisma`, then
-  `just exec backend npx prisma migrate dev --name <change>` and commit the
+  `just dev_exec backend npx prisma migrate dev --name <change>` and commit the
   new migration. Migrations are applied on every backend start.
   See [Prisma Migrate](https://www.prisma.io/docs/orm/prisma-migrate).
 - **No Traefik:** remove the `proxy` service and the labels, publish ports
@@ -297,7 +297,7 @@ CONTRIBUTING.md, AGENTS.md
 ## Glossary
 
 Shared terms are defined in [docs/GLOSSARY.md](docs/GLOSSARY.md); search them
-with `just glossary <term>`.
+with `just doc_glossary <term>`.
 
 ## License and credit
 

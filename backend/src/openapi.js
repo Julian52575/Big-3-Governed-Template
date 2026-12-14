@@ -1,4 +1,4 @@
-// Builds openapi.json from the routes declared with route(): `just api-generate`.
+// Builds openapi.json from the routes declared with route(): `just doc_api-generate`.
 const { z } = require("zod");
 
 function content(schema, io) {

@@ -1,7 +1,7 @@
 # Glossary
 
 The shared names of this project. Use them as written in code, issues and docs.
-Search with `just glossary <term>`, and add your project's own terms: one `###`
+Search with `just doc_glossary <term>`, and add your project's own terms: one `###`
 heading per term under its topic, then its definition.
 
 ### commit

@@ -140,13 +140,13 @@ def main() -> int:
     else:
         saved = report / "findings.json"
         if not saved.exists():
-            sys.exit("semgrep: no saved report; run `just sast`")
+            sys.exit("semgrep: no saved report; run `just test_sast`")
         data = json.loads(saved.read_text(encoding="utf-8"))
     show(report, data)
     if args.action == "show":
         now = state()
         if now["commit"] != data["commit"] or now["dirty"] or data["dirty"]:
-            print(f"May be out of date: the worktree is now at {describe(now)}. Run `just sast`.")
+            print(f"May be out of date: the worktree is now at {describe(now)}. Run `just test_sast`.")
         return 0
     # CI enforces the gate in its own step, after the report is uploaded.
     return int(data["verdict"] == "failed" and not os.environ.get("CI"))

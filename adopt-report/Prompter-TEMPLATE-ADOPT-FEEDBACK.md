@@ -24,7 +24,7 @@ are referenced from many places.
   `actions/setup-node` with `cache: npm`, which zizmor flags as cache
   poisoning (high). The fix (`package-manager-cache: false`) is now in
   `release-build.yml`. This check alone justifies keeping zizmor in CI.
-- **`just lint-workflows` locally.** actionlint, zizmor and check-jsonschema
+- **`just test_lint-workflows` locally.** actionlint, zizmor and check-jsonschema
   gave the same verdict as CI, before pushing.
 - **The commit hooks.** Signed, signed-off Conventional Commit enforcement
   worked on the first commit with no setup beyond `git commit -s`.

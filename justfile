@@ -18,17 +18,17 @@ default:
 #### Container
 
 # Start the stack. Pass `-d` to detach (recommended -- see README).
-up *args:
+dev_up *args:
     @echo "App: http://localhost:${PROXY_PORT:-3000} (through the proxy)"
     {{compose}} up {{args}}
     @echo "App: http://localhost:${PROXY_PORT:-3000} (through the proxy)"
 
 # Stop the stack, keeping volumes
-down *args:
+dev_down *args:
     {{compose}} down {{args}}
 
-# Stop the stack and delete its built images (`just rm; just up` = clean rebuild).
-rm *args:
+# Stop the stack and delete its built images (`just dev_rm; just dev_up` = clean rebuild).
+dev_rm *args:
     #!/usr/bin/env bash
     set -euo pipefail
     {{compose}} down --remove-orphans {{args}}
@@ -36,8 +36,8 @@ rm *args:
         --filter "reference={{project}}*" --filter "reference=localhost/{{project}}*" \
       | sort -u | xargs -r {{tool}} rmi -f || true
 
-# Rebuild one service from scratch and recreate it, leaving the rest running: `just rebuild backend`
-rebuild service:
+# Rebuild one service from scratch and recreate it, leaving the rest running: `just dev_rebuild backend`
+dev_rebuild service:
     #!/usr/bin/env bash
     set -euo pipefail
     {{compose}} build --no-cache {{service}}
@@ -48,8 +48,8 @@ rebuild service:
     {{tool}} volume rm -f "{{project}}_{{service}}-node-modules" >/dev/null 2>&1 || true
     {{compose}} up -d --no-deps {{service}}
 
-# Like `just rm`, but also delete named volumes -- wipes db data etc.
-nuke *args:
+# Like `just dev_rm`, but also delete named volumes -- wipes db data etc.
+dev_nuke *args:
     #!/usr/bin/env bash
     set -euo pipefail
     # A checkout on main or a release tag is usually a deployment: refuse.
@@ -64,25 +64,25 @@ nuke *args:
     [[ "$c" == "yes" ]] || { echo "aborted"; exit 1; }
     just _pre-nuke
     {{compose}} down --volumes --remove-orphans {{args}}
-    just rm
+    just dev_rm
     # catches volumes left by services no longer in the compose file
     {{tool}} volume prune --force --filter "label=com.docker.compose.project={{project}}"
     echo "done"
 
 # (internal) hook run by `nuke` before anything is deleted
 _pre-nuke:
-    just database-dump
+    just dev_database-dump
 
 # Show container status
-ps:
+dev_ps:
     {{compose}} ps
 
-# Follow logs, optionally for one service: `just logs frontend`
-logs *args:
+# Follow logs, optionally for one service: `just dev_logs frontend`
+dev_logs *args:
     {{compose}} logs -f {{args}}
 
-# Run a command in a running service container: `just exec frontend ls`
-exec service *cmd:
+# Run a command in a running service container: `just dev_exec frontend ls`
+dev_exec service *cmd:
     #!/usr/bin/env bash
     set -euo pipefail
     cid="$(just _cid {{service}})"
@@ -91,8 +91,8 @@ exec service *cmd:
     shift # "$@" keeps each argument intact; {{cmd}} would re-split quoted ones
     exec {{tool}} exec $ti "$cid" "$@"
 
-# Open an interactive shell in a service container: `just sh frontend`
-sh service:
+# Open an interactive shell in a service container: `just dev_sh frontend`
+dev_sh service:
     #!/usr/bin/env bash
     set -euo pipefail
     cid="$(just _cid {{service}})"
@@ -101,8 +101,8 @@ sh service:
     exec {{tool}} exec $ti "$cid" sh -c 'exec "$(command -v bash || command -v sh)"'
 
 # Detach with Ctrl-C (non-tty services) or ctrl-p ctrl-q; the container keeps running.
-# Attach this terminal to a running service's live stdio: `just attach frontend`
-attach service:
+# Attach this terminal to a running service's live stdio: `just dev_attach frontend`
+dev_attach service:
     #!/usr/bin/env bash
     set -euo pipefail
     cid="$(just _cid {{service}})"
@@ -114,29 +114,29 @@ _cid service:
     @{{tool}} ps -q --filter "label=com.docker.compose.project.working_dir={{justfile_directory()}}" --filter "label=com.docker.compose.service={{service}}" | head -n1
 
 # Diagnose the stack: prints what looks wrong; full report in .compose-diagnostic-<time>.md to share
-compose-diagnostic:
+other_compose-diagnostic:
     @python3 scripts/compose_diagnostic.py --tool {{tool}}
 
 # Search the glossary; without a term, list every entry
-glossary *term:
+doc_glossary *term:
     @python3 scripts/glossary.py "$@"
 
 #### SAST
 
 # Run Semgrep (the rules CI uses); the report is saved in .sast/local/
-sast:
+test_sast:
     @python3 .sast/bin/semgrep.py scan --tool {{tool}}
 
-# Print the last `just sast` report and whether it matches the worktree
-sast-report:
+# Print the last `just test_sast` report and whether it matches the worktree
+test_sast-report:
     @python3 .sast/bin/semgrep.py show
 
-# List the API's endpoints, or detail one: `just api get /items`
-api *args:
+# List the API's endpoints, or detail one: `just doc_api get /items`
+doc_api *args:
     @python3 scripts/api.py "$@"
 
 # Rebuild backend/openapi.json from the routes (the stack need not be running)
-api-generate:
+doc_api-generate:
     {{tool}} build -q -t {{project}}-openapi -f backend/Dev.Dockerfile backend
     {{tool}} run --rm -v "$PWD/backend/src:/app/src:ro,z" {{project}}-openapi node src/openapi.js > backend/openapi.json.tmp
     @# Written in place: the swagger container mounts this very file.
@@ -145,7 +145,7 @@ api-generate:
 #### Lint
 
 # Lint every workflow: syntax + shellcheck, security audit, schema
-lint-workflows:
+test_lint-workflows:
     actionlint
     zizmor .github/
     check-jsonschema --builtin-schema vendor.github-workflows .github/workflows/*.yml
@@ -156,7 +156,7 @@ lint-workflows:
 # from .env. `nuke` dumps first through `_pre-nuke`.
 
 # Dump the database to db_backup_<timestamp>.dump
-database-dump:
+dev_database-dump:
     #!/usr/bin/env bash
     set -euo pipefail
     source <(just _ensure-db)
@@ -168,8 +168,8 @@ database-dump:
     mv "$out.part" "$out"
     echo "Dumped database into $out"
 
-# Restore a dump, replacing what it contains: `just database-pipe db_backup_x.dump`
-database-pipe file:
+# Restore a dump, replacing what it contains: `just dev_database-pipe db_backup_x.dump`
+dev_database-pipe file:
     #!/usr/bin/env bash
     set -euo pipefail
     [[ -f "{{file}}" ]] || { echo "{{file}} not found" >&2; exit 1; }

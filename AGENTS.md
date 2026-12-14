@@ -34,7 +34,7 @@ source of truth. The hard rules:
   - never expand `${{ … }}` inside `run:` — pass it through `env:`;
   - make a new job mandatory by adding it to `ci-required.needs` in
     `ci.yml`, never by editing `.github/rulesets/main.json`.
-  - Run `just lint-workflows` (actionlint, zizmor, schema) before committing.
+  - Run `just test_lint-workflows` (actionlint, zizmor, schema) before committing.
 - **Tooling** comes from the Nix dev shell (`nix develop`).
 - **Pin the latest binary release; never compile.** `nix develop` must only
   download. A tool goes in its own `nix/<tool>.nix`, listed in
