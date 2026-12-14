@@ -1,5 +1,18 @@
 # Changelog
 
+## [2.0.0](https://github.com/Julian52575/Big-3-Governed-Template/compare/1.1.0...2.0.0) (2026-12-14)
+
+
+### ⚠ BREAKING CHANGES
+
+* every recipe is renamed, e.g. `just up` is now `just dev_up` and `just sast` is now `just test_sast`.
+* ./adapt.py is now ./adopt.py.
+
+### Code Refactoring
+
+* prefix justfile recipes with dev_, doc_, test_ or other_ ([5021976](https://github.com/Julian52575/Big-3-Governed-Template/commit/5021976875a3aa58ba63dba6046e0970f5d5f981))
+* rename adapt.py and its docs to adopt ([55c5d36](https://github.com/Julian52575/Big-3-Governed-Template/commit/55c5d36bd5423828b4a3f2aac92a55b989fa40f4))
+
 ## [1.1.0](https://github.com/Julian52575/Big-3-Governed-Template/compare/1.0.0...1.1.0) (2026-12-13)
 
 
