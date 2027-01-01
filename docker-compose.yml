@@ -3,7 +3,13 @@
 #
 #   http://localhost:3000/           -> frontend (React + Vite dev server)
 #   http://localhost:3000/api/...    -> backend  (Express + Prisma, /api stripped)
+#   http://localhost:3000/swagger/   -> Swagger UI                (complete)
+#   http://localhost:3000/monitoring/ -> Grafana                  (complete)
 #   http://localhost:8080/           -> Traefik dashboard (insecure, local only)
+#
+# The `complete` profile holds the development tools the app runs without.
+# `just dev_up` starts it; `just dev_up-lightweight` leaves it out. The proxy has
+# no profile: every route goes through it.
 #
 # Traefik discovers routes from each container's `traefik.*` labels through
 # the Podman API socket that the Nix dev shell exposes as $DOCKER_SOCK.
@@ -34,6 +40,12 @@ services:
       - --api.dashboard=true
       - --api.insecure=true        # dashboard on :8080 with no auth -- dev only
       - --accesslog=true
+      # Sent to `monitoring`; also kept on stdout for `just dev_logs proxy`.
+      - --experimental.otlplogs=true
+      - --accesslog.dualoutput=true
+      - --accesslog.otlp.http.endpoint=http://monitoring:4318/v1/logs
+      - --metrics.otlp.http.endpoint=http://monitoring:4318/v1/metrics
+      - --metrics.otlp.pushinterval=5s
       - --ping=true                 # /ping on the dashboard's `traefik` entrypoint, for the healthcheck
     # Published on 127.0.0.1 only: without an address, Docker and Podman
     # publish on every interface, which on a server exposes the stack -- and
@@ -124,6 +136,7 @@ services:
 
   # Browsable API reference at /swagger, read from backend/openapi.json.
   swagger:
+    profiles: [complete]
     image: docker.io/swaggerapi/swagger-ui:v5.36.0
     environment:
       BASE_URL: /swagger
@@ -147,7 +160,46 @@ services:
       retries: 30
       start_period: 1s
 
+  # Metrics and logs at /monitoring: requests and errors reported by the proxy,
+  # CPU and memory of each container. One image with Grafana, Prometheus, Loki
+  # and an OpenTelemetry collector; config and dashboard in monitoring/.
+  monitoring:
+    profiles: [complete]
+    image: docker.io/grafana/otel-lgtm:0.44.0
+    command: ["/otel-lgtm/run-all.sh", "--otelcol-config=file:/etc/monitoring/otelcol.yaml"]
+    environment:
+      COMPOSE_PROJECT: ${COMPOSE_PROJECT_NAME}
+      GF_SERVER_ROOT_URL: "%(protocol)s://%(domain)s:${PROXY_PORT:-3000}/monitoring/"
+      # Anyone who can reach the proxy can read the dashboard; editing needs the login.
+      GF_AUTH_ANONYMOUS_ORG_ROLE: Viewer
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_ADMIN_PASSWORD:?set GRAFANA_ADMIN_PASSWORD in .env}
+      GF_DASHBOARDS_DEFAULT_HOME_DASHBOARD_PATH: /etc/monitoring/dashboard.json
+      GF_ANALYTICS_REPORTING_ENABLED: "false"
+      GF_ANALYTICS_CHECK_FOR_UPDATES: "false"
+    volumes:
+      - ./monitoring:/etc/monitoring:ro,z
+      - ./monitoring/provisioning.yaml:/otel-lgtm/grafana/conf/provisioning/dashboards/stack.yaml:ro,z
+      - monitoring-data:/data
+      - "${DOCKER_SOCK:-/var/run/docker.sock}:/var/run/docker.sock:ro"
+    depends_on:
+      proxy:
+        condition: service_started
+    labels:
+      - traefik.enable=true
+      - traefik.http.routers.monitoring.rule=PathPrefix(`/monitoring`)
+      - traefik.http.routers.monitoring.middlewares=monitoring-strip
+      - traefik.http.middlewares.monitoring-strip.stripprefix.prefixes=/monitoring
+      - traefik.http.services.monitoring.loadbalancer.server.port=3000
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD-SHELL", "test -f /tmp/ready"] # written once every component answers
+      interval: 1s
+      timeout: 1s
+      retries: 120
+      start_period: 1s
+
 volumes:
   db-data:
+  monitoring-data:
   backend-node-modules:
   frontend-node-modules:

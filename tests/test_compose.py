@@ -1,0 +1,47 @@
+"""docker-compose.yml and the recipes agree on what the `complete` profile holds."""
+
+import json
+import re
+import unittest
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+TOOLS = {"swagger", "monitoring"}
+
+
+class CompleteProfile(unittest.TestCase):
+    def setUp(self):
+        text = (ROOT / "docker-compose.yml").read_text(encoding="utf-8")
+        text = text.split("\nservices:\n", 1)[1].split("\nvolumes:\n", 1)[0]
+        parts = re.split(r"(?m)^  ([\w-]+):\n", text)
+        self.services = dict(zip(parts[1::2], parts[2::2]))
+
+    def test_only_the_tools_are_optional(self):
+        optional = {name for name, body in self.services.items() if "profiles: [complete]" in body}
+        self.assertEqual(optional, TOOLS)
+
+    def test_the_app_does_not_depend_on_a_tool(self):
+        # compose refuses to start a service whose dependency is not in the profile
+        for name in set(self.services) - TOOLS:
+            depends = re.search(r"(?m)^    depends_on:\n((?:      .+\n)+)", self.services[name])
+            if depends:
+                self.assertEqual(set(re.findall(r"(?m)^      ([\w-]+):", depends.group(1))) & TOOLS, set(), name)
+
+    def test_only_the_lightweight_recipe_leaves_the_tools_out(self):
+        justfile = (ROOT / "justfile").read_text(encoding="utf-8")
+        recipes = re.findall(r"(?m)^([\w-]+)[^\n]*:\n((?:    .*\n|\n)+)", justfile)
+        self.assertEqual([name for name, body in recipes if "{{compose-app}}" in body], ["dev_up-lightweight"])
+        self.assertIn('--profile complete"', justfile)
+
+
+class Dashboard(unittest.TestCase):
+    def test_panels_are_valid(self):
+        dashboard = json.loads((ROOT / "monitoring/dashboard.json").read_text(encoding="utf-8"))
+        ids = [p["id"] for p in dashboard["panels"]]
+        self.assertEqual(len(ids), len(set(ids)))
+        for panel in dashboard["panels"]:
+            self.assertTrue(all(t["expr"] for t in panel["targets"]), panel["title"])
+
+
+if __name__ == "__main__":
+    unittest.main()

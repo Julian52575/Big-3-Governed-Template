@@ -6,7 +6,10 @@ set positional-arguments := true
 # Every recipe goes through this: podman if installed (the nix shell provides
 # it), else docker. IN_NIX_SHELL alone does not prove podman is there.
 tool := `command -v podman >/dev/null && echo podman || echo docker`
-compose := tool + " compose"
+compose-app := tool + " compose"
+# `complete` adds the development tools (swagger, monitoring). Every recipe but
+# dev_up-lightweight selects it, so stopping or cleaning never misses them.
+compose := compose-app + " --profile complete"
 # compose derives the project name from the directory name
 project := lowercase(file_name(justfile_directory()))
 
@@ -22,6 +25,11 @@ dev_up *args:
     @echo "App: http://localhost:${PROXY_PORT:-3000} (through the proxy)"
     {{compose}} up {{args}}
     @echo "App: http://localhost:${PROXY_PORT:-3000} (through the proxy)"
+
+# Like `just dev_up`, without the development tools (API reference, monitoring)
+dev_up-lightweight *args:
+    @echo "App: http://localhost:${PROXY_PORT:-3000} (through the proxy)"
+    {{compose-app}} up {{args}}
 
 # Stop the stack, keeping volumes
 dev_down *args:
