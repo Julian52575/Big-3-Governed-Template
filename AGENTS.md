@@ -36,6 +36,9 @@ source of truth. The hard rules:
     `ci.yml`, never by editing `.github/rulesets/main.json`.
   - Run `just test_lint-workflows` (actionlint, zizmor, schema) before committing.
 - **Tooling** comes from the Nix dev shell (`nix develop`).
+  With [direnv](https://direnv.net/) installed and the folder allowed
+  (`direnv allow`), run commands as `direnv exec . <cmd>` instead of
+  `nix develop -c <cmd>`: it reuses the cached shell (about 0.3 s instead of 2 s).
 - **Pin the latest binary release; never compile.** `nix develop` must only
   download. A tool goes in its own `nix/<tool>.nix`, listed in
   `nix/tools.nix`, pinned to its latest **prebuilt** release: the official
