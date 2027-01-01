@@ -22,7 +22,7 @@ default:
 
 #### Container
 
-# Start the stack. Pass `-d` to detach (recommended -- see README).
+# Start the stack. Pass `-d` to detach (recommended: Ctrl-C on an attached podman-compose can leave processes behind).
 dev_up *args:
     @echo "App: http://localhost:${PROXY_PORT:-3000} (through the proxy)"
     {{compose-base}} up {{args}}
