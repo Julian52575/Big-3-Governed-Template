@@ -36,6 +36,9 @@ flowchart LR
   issues are disabled. Each form adds its type label and `needs-triage`.
 - **Never** report a vulnerability in a public issue; use the private
   security advisory linked from the *New issue* page.
+- **Small issues** (minutes to fix, nothing to discuss) go in
+  [docs/issues.md](docs/issues.md) instead, in the PR you are working on. Every
+  PR adds the ones it found and deletes the ones it fixed.
 - `openssf` and `auto-update` labels are set by workflows, not by hand. When
   you add a label, describe it and list it here.
 
@@ -150,8 +153,9 @@ with `if: ${{ !cancelled() && … }}` so it runs even when another step failed.
 Give a check its own job only when it is long or needs isolation.
 
 Before opening: issue linked, PR title a Conventional Commit, branch rebased, `just test_lint-workflows` run if you
-touched `.github/`, tests and docs updated. Saying whether AI
-generated part of it is optional, but be honest if you do.
+touched `.github/`, tests and docs updated, [docs/issues.md](docs/issues.md)
+up to date. Saying whether AI generated part of it is optional, but be honest
+if you do.
 
 #### Automated pull requests
 
