@@ -1,5 +1,5 @@
 # zizmor, official release binary. Bump: version, then the four hashes
-# (`nix store prefetch-file <url>`). Keep in sync with the `zizmor` job in ci.yml.
+# (`nix store prefetch-file <url>`). Keep in sync with the `lint` job in ci.yml.
 { pkgs, ... }:
 let
   inherit (pkgs) lib stdenv;
