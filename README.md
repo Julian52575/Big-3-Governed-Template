@@ -53,8 +53,7 @@ Here is an example, courtesy of Hal:
 
 🔭 **Observability**: see what the services are doing.
 
-- Grafana at `/monitoring`: requests, errors and response times per service, CPU and memory per container, failed requests.
-- `just dev_up-lightweight` leaves these tools out on a small machine.
+- Optional Grafana at `/monitoring`, started with `just dev_up-monitoring -d`: requests, errors and response times per service, CPU and memory per container, failed requests.
 
 🤓 **Shared knowledge**: everyone starts equal, AI agents included.
 
@@ -143,6 +142,7 @@ when you `cd` into the folder.
 | ------- | ------- |
 | `just` | list every command |
 | `just dev_up -d` / `just dev_down` | start / stop the stack (data is kept) |
+| `just dev_up-monitoring -d` | start the stack with Grafana at `/monitoring`, or add it to a running one |
 | `just dev_logs [service]` | follow the logs |
 | `just dev_sh <service>` | open a shell in a service |
 | `just dev_rebuild <service>` | rebuild a service, after changing its dependencies |
