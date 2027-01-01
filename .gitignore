@@ -32,5 +32,8 @@ __pycache__/
 # --- left behind if `just doc_api-generate` fails --------------------
 backend/openapi.json.tmp
 
+# --- `just doc_sbom` -----------------------------------------------
+/sbom.cdx.json
+
 # --- WSL artefacts ----------------------------------------------
 *:Zone.Identifier

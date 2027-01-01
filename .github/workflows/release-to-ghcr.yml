@@ -6,6 +6,8 @@ name: release-to-ghcr
 #   release created     -> :<tag> and :latest
 #   workflow_dispatch   -> :<input tag> only (never touches :latest)
 #
+# On a release, `sbom` also attaches the SBOM of the whole repository to it.
+#
 # Image: ghcr.io/<owner>/<repo>-<matrix.image>, lower-cased.
 # Verify: cosign verify ghcr.io/<owner>/<repo>-backend:<tag> \
 #   --certificate-identity-regexp 'https://github.com/<owner>/<repo>/' \
@@ -100,3 +102,27 @@ jobs:
         env:
           DIGEST: ${{ steps.build.outputs.digest }}
         run: cosign sign --yes "${IMAGE}@${DIGEST}"
+
+  sbom:
+    if: github.event_name == 'release'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write # attach the file to the release
+    steps:
+      - uses: step-security/harden-runner@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab # v2.24.0
+        with:
+          egress-policy: audit
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Generate the SBOM
+        run: python3 scripts/sbom.py --tool docker
+
+      - name: Attach it to the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.event.release.tag_name }}
+        run: gh release upload "$TAG" sbom.cdx.json --clobber
