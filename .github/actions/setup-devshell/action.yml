@@ -45,7 +45,7 @@ runs:
     # clones this template). Restores here, saves automatically at job end.
     # Most packages in this flake also come pre-built from cache.nixos.org;
     # this mainly helps once the flake grows its own derivations, and saves
-    # re-downloading on every run. See the README for the Cachix upgrade path.
+    # re-downloading on every run. See .github/workflows/README.md for the Cachix upgrade path.
     - name: Cache the Nix store
       id: cache
       # Only saves time, so it must not fail the job.

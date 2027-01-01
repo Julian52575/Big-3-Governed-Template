@@ -78,8 +78,9 @@ Still by hand:
   line, which `--rename` leaves alone;
 - check `SECURITY.md` (response time, supported versions; private reporting is
   enabled by `--governance`);
-- the README's title, intro, *Customising* section and © line,
-  and `"release-type"` in `release-please-config.json` (`simple` → e.g. `node`
+- the README: delete the *Big 3* part (keep the credit line) and fill in
+  *Your project*, which already has the structure;
+- `"release-type"` in `release-please-config.json` (`simple` → e.g. `node`
   so `package.json` versions are bumped).
 
 ## 3. GitHub steps: `--gh-vars`, `--governance`
@@ -89,25 +90,32 @@ pushed first. When `gh` is missing, not logged in or cannot reach the
 repository, a full run skips these steps (and says why); `--gh-vars` or
 `--governance` alone stop with an error.
 
-`--gh-vars` asks for each Actions secret and variable below that is **not
+`--gh-vars` asks for each Actions secret and variable that is **not
 set yet**; set ones are left alone. Blank input skips one.
 
-| Name | Kind | Needed for | Scope | If unset |
-| ---- | ---- | ---------- | ----- | -------- |
-| `RELEASE_PLEASE_GITHUB_TOKEN` | secret, **required** | `release-please.yml` | fine-grained PAT or GitHub App token on this repo: *Contents* and *Pull requests* read/write | release-please fails; with the built-in token instead, releases would not trigger `release-to-ghcr.yml` |
-| `SONARQUBE_TOKEN` | secret | `ci-sast.yml` SonarQube job | SonarQube Cloud analysis token | SonarQube is skipped; CodeQL and Semgrep still run |
-| `SAST_REPORT_TOKEN` | secret | `ci-sast.yml` report commits on `main` | fine-grained PAT: *Contents* read/write; needs a ruleset bypass if `main` is protected | reports stay in the run summary only |
-| `DISCORD_WEBHOOK_URL` | secret | `notify-discord-review-requested.yml` | a Discord channel webhook URL (*Channel settings → Integrations → Webhooks*, [docs](https://support.discord.com/hc/en-us/articles/228383668-Intro-to-Webhooks)) | no Discord notification; the job runs and skips its steps |
-| `MAKE_PR_DRAFT` | variable | `make-pr-draft.yml` | `true` | new PRs are not turned into drafts |
-
-`GITHUB_TOKEN` is provided by Actions; image pushes to GHCR and the Scorecard
-workflow use it.
+Each secret and variable, what needs it and what happens without it:
+**[.github/workflows/README.md](./.github/workflows/README.md#secrets-and-variables)**.
 
 `--governance` runs `scripts/apply-governance.sh`: the branch rulesets from
 `.github/rulesets/` (`main.json`, `all-branches.json`), squash-only merges, read-only default
 `GITHUB_TOKEN`, Dependabot, secret scanning, private vulnerability reporting
 and the issue labels. Without it, `main` is unprotected and `ci-required`
-does not block a merge.
+does not block a merge. It is safe to re-run, and sets:
+
+- **Branch ruleset** from `.github/rulesets/main.json`: PR with 1 approval
+  (code owners when a `CODEOWNERS` exists), resolved threads, the single
+  required check `ci-required` on an up-to-date branch, linear history, no force-push or deletion, no bypass. It can also be
+  imported by hand: *Settings → Rules → Rulesets → Import*.
+  See [About rulesets](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-rulesets/about-rulesets).
+- **All-branches ruleset** from `.github/rulesets/all-branches.json`: squash is
+  the only PR merge method on every branch.
+- **Merges:** squash only (no merge commits), PR title and commit details as
+  the commit, update-branch always suggested, branches auto-deleted,
+  auto-merge allowed.
+- **Actions:** read-only default `GITHUB_TOKEN`.
+- **Security** (best-effort, depends on your plan): Dependabot alerts and
+  fixes, secret scanning + push protection, private vulnerability reporting.
+- The issue labels used by the issue forms.
 
 Then, by hand:
 
@@ -170,6 +178,29 @@ rules in `AGENTS.md` and run `just test_lint-workflows`.
 - The `db` service is Postgres; change its schema in
   `backend/prisma/schema.prisma`. Without a database, drop `db`, Prisma and
   the `database-*` recipes, and set `_pre-nuke` back to `@true`.
+
+Going further:
+
+- **Tools:** every dev-shell tool except the Podman stack is pinned in its
+  own `nix/<tool>.nix` (listed in `nix/tools.nix`) to its latest **prebuilt**
+  release, so `nix develop` only downloads: official binaries where upstream
+  publishes them, PyPI wheels for Python tools, else the newest
+  `cache.nixos.org` build from nixpkgs-unstable (openssl, curl). Each file
+  says how to bump it. The Podman stack follows nixpkgs: bump it by editing
+  `nixpkgs.url`, then `nix flake update`.
+- **Services:** `frontend` and `backend` are placeholders; build on them or
+  replace them. Each has a release `Dockerfile` and a `Dev.Dockerfile` whose
+  source is bind-mounted, with `node_modules` in a named volume
+  (`<service>-node-modules`). After changing `package.json` or a
+  `Dev.Dockerfile`, run `just dev_rebuild <svc>`; it also resets that volume.
+  Keep the 1-second healthchecks and `traefik.*` labels (or `ports:` bound to
+  `127.0.0.1`).
+- **Database schema:** edit `backend/prisma/schema.prisma`, then
+  `just dev_exec backend npx prisma migrate dev --name <change>` and commit the
+  new migration. Migrations are applied on every backend start.
+  See [Prisma Migrate](https://www.prisma.io/docs/orm/prisma-migrate).
+- **No Traefik:** remove the `proxy` service and the labels, publish ports
+  directly.
 
 ## 7. Check it works
 
