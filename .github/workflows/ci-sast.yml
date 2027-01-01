@@ -2,16 +2,20 @@ name: ci-sast
 
 # Static Application Security Testing. Opt-in pieces switch on by secret:
 #
-#   guard            decides what runs: nothing on a draft or fork PR; SonarQube
-#                    only when SONARQUBE_TOKEN is set; report commits only when
-#                    SAST_REPORT_TOKEN is set. Skipped tools no-op to green.
+# Nothing runs on a draft or fork PR (forks get no secrets). Skipped jobs count
+# as passed.
+#
 #   codeql           always on. Builds .sast/report/codeql/ from the SARIF and
 #                    fails on any error-severity alert. Nothing is uploaded to
 #                    code scanning, so no Advanced Security is needed.
 #   semgrep          always on, for the languages CodeQL misses (.sast/report/semgrep/).
-#                    Fails on any error-severity finding.
-#   sonarqube        SonarQube Cloud scan + Quality Gate (.sast/report/sonarqube/).
-#   commit-reports   push to main only: commits every report to main in one
+#                    Fails on any error-severity finding. Also checks which
+#                    secrets are set, for the two jobs below: a job's `if`
+#                    cannot read secrets, and a job just for that costs a
+#                    billed minute in a private repository.
+#   sonarqube        SonarQube Cloud scan + Quality Gate (.sast/report/sonarqube/),
+#                    only when SONARQUBE_TOKEN is set.
+#   commit-reports   push to main only, when SAST_REPORT_TOKEN is set: commits every report to main in one
 #                    `[skip ci]` commit, pushed with SAST_REPORT_TOKEN so a
 #                    protected main accepts it.
 #   ci-sast-required single stable check to add to the branch ruleset once the
@@ -41,57 +45,23 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
-  guard:
-    runs-on: ubuntu-latest
-    timeout-minutes: 5
-    outputs:
-      run: ${{ steps.check.outputs.run }}
-      sonar: ${{ steps.check.outputs.sonar }}
-      commit: ${{ steps.check.outputs.commit }}
-    steps:
-      - uses: step-security/harden-runner@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab # v2.24.0
-        with:
-          egress-policy: audit
-
-      - id: check
-        env:
-          IS_FORK: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name != github.repository }}
-          IS_DRAFT: ${{ github.event_name == 'pull_request' && github.event.pull_request.draft }}
-          HAS_SONAR: ${{ secrets.SONARQUBE_TOKEN != '' }}
-          HAS_REPORT_TOKEN: ${{ secrets.SAST_REPORT_TOKEN != '' }}
-        run: |
-          run=true sonar=true commit=true
-          if [[ $IS_FORK == true ]]; then
-            run=false; echo "Fork pull request -- secrets are not exposed, SAST skipped."
-          elif [[ $IS_DRAFT == true ]]; then
-            run=false; echo "Draft pull request -- SAST runs once the PR is marked ready."
-          fi
-          if [[ $HAS_SONAR != true ]]; then
-            sonar=false; echo "SONARQUBE_TOKEN not set -- SonarQube skipped (see .sast/README.md)."
-          fi
-          if [[ $HAS_REPORT_TOKEN != true ]]; then
-            commit=false; echo "SAST_REPORT_TOKEN not set -- reports are not committed to main."
-          fi
-          { echo "run=$run"; echo "sonar=$sonar"; echo "commit=$commit"; } >> "$GITHUB_OUTPUT"
-
   codeql:
     name: CodeQL
-    needs: [guard]
+    if: >-
+      github.event_name != 'pull_request' || (!github.event.pull_request.draft
+      && github.event.pull_request.head.repo.full_name == github.repository)
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
       - uses: step-security/harden-runner@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab # v2.24.0
-        if: needs.guard.outputs.run == 'true'
         with:
           egress-policy: audit
 
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        if: needs.guard.outputs.run == 'true'
         with:
           persist-credentials: false
 
       - name: Initialize CodeQL
-        if: needs.guard.outputs.run == 'true'
         uses: github/codeql-action/init@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5
         with:
           # CUSTOMISE: one entry per language in the repo.
@@ -100,7 +70,6 @@ jobs:
           config-file: .sast/codeql-config.yml
 
       - name: Analyze
-        if: needs.guard.outputs.run == 'true'
         uses: github/codeql-action/analyze@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5
         with:
           # SARIF lands here for codeql-report.sh; set `upload: always` (and
@@ -110,7 +79,6 @@ jobs:
 
       - name: Build the report
         id: report
-        if: needs.guard.outputs.run == 'true'
         env:
           SARIF_DIR: .sast/codeql-results
           CODEQL_SCOPE: >-
@@ -120,7 +88,7 @@ jobs:
         run: bash .sast/bin/codeql-report.sh
 
       - name: Stash the report for commit-reports
-        if: always() && needs.guard.outputs.run == 'true' && github.ref == 'refs/heads/main'
+        if: always() && github.ref == 'refs/heads/main'
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: sast-report-codeql
@@ -129,21 +97,35 @@ jobs:
           if-no-files-found: ignore
 
       - name: Enforce the gate
-        if: needs.guard.outputs.run == 'true' && steps.report.outputs.gate == 'failed'
+        if: steps.report.outputs.gate == 'failed'
         run: |
           echo "::error::CodeQL found error-severity alerts -- see the job summary"
           exit 1
 
   semgrep:
     name: Semgrep
-    needs: [guard]
-    if: needs.guard.outputs.run == 'true'
+    if: >-
+      github.event_name != 'pull_request' || (!github.event.pull_request.draft
+      && github.event.pull_request.head.repo.full_name == github.repository)
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    outputs:
+      sonar: ${{ steps.secrets.outputs.sonar }}
+      commit: ${{ steps.secrets.outputs.commit }}
     steps:
       - uses: step-security/harden-runner@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab # v2.24.0
         with:
           egress-policy: audit
+
+      - name: Check which optional secrets are set
+        id: secrets
+        env:
+          HAS_SONAR: ${{ secrets.SONARQUBE_TOKEN != '' }}
+          HAS_REPORT_TOKEN: ${{ secrets.SAST_REPORT_TOKEN != '' }}
+        run: |
+          [ "$HAS_SONAR" = true ] || echo "SONARQUBE_TOKEN not set -- SonarQube skipped (see .sast/README.md)."
+          [ "$HAS_REPORT_TOKEN" = true ] || echo "SAST_REPORT_TOKEN not set -- reports are not committed to main."
+          { echo "sonar=$HAS_SONAR"; echo "commit=$HAS_REPORT_TOKEN"; } >> "$GITHUB_OUTPUT"
 
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -172,8 +154,9 @@ jobs:
 
   sonarqube:
     name: SonarQube Cloud
-    needs: [guard]
-    if: needs.guard.outputs.run == 'true' && needs.guard.outputs.sonar == 'true'
+    needs: [semgrep]
+    # Runs even if Semgrep found something: the two gates are independent.
+    if: ${{ !cancelled() && needs.semgrep.outputs.sonar == 'true' }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -228,10 +211,10 @@ jobs:
   # Runs even if a tool job failed, so a red report still lands on main.
   commit-reports:
     name: Commit SAST reports
-    needs: [guard, codeql, semgrep, sonarqube]
+    needs: [codeql, semgrep, sonarqube]
     if: >-
       always() && github.event_name == 'push' && github.ref == 'refs/heads/main'
-      && needs.guard.outputs.run == 'true' && needs.guard.outputs.commit == 'true'
+      && needs.semgrep.outputs.commit == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -287,8 +270,9 @@ jobs:
   # Passes when every needed job succeeded or was skipped (opt-in tools,
   # commit-reports on PRs); fails on failure/cancelled.
   ci-sast-required:
-    if: always()
-    needs: [guard, codeql, semgrep, sonarqube, commit-reports]
+    # Drafts cannot be merged, and ready_for_review starts a new run.
+    if: ${{ always() && github.event.pull_request.draft != true }}
+    needs: [codeql, semgrep, sonarqube, commit-reports]
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:

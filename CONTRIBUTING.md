@@ -119,13 +119,20 @@ that replaces the backend keeps the recipe and supplies its own generator.
 | ----- | -------- | ----------------- |
 | `conventional-title` (advisory) | PR title (and a lone commit) is a Conventional Commit | — edit the title, it re-runs |
 | `ci-required` ← `devshell` | the flake evaluates | `nix flake check --no-build` |
+| `ci-required` ← `devshell-cache` | the Nix store cache restores, when `setup-devshell` changes | — |
 | `ci-required` ← `node` | each Node.js service lints, tests and builds | `npm run lint && npm test` in its folder |
-| `ci-required` ← `dockerfile-lint` | hadolint on every Dockerfile | `hadolint <file>` |
-| `ci-required` ← `compose-lint` | compose file resolves | `podman-compose config` |
-| `ci-required` ← `workflow-lint`, `zizmor` | workflows lint clean and pass the security audit | `just test_lint-workflows` |
-| `ci-required` ← `dependencies-audit` | no Critical/High and fewer than 5 Moderate+Low advisories | bump the dependency |
+| `ci-required` ← `lint` | hadolint on every Dockerfile | `hadolint <file>` |
+| `ci-required` ← `lint` | compose file resolves | `podman-compose config` |
+| `ci-required` ← `lint` | workflows lint clean and pass the security audit | `just test_lint-workflows` |
+| `ci-required` ← `lint` | no Critical/High and fewer than 5 Moderate+Low advisories | bump the dependency |
+| `ci-required` ← `lint` | the tooling's own tests (`tests/`) | `just test_tooling` |
 | `ci-required` ← `stack` | the stack boots and every route answers | `just dev_up -d && just dev_logs` |
 | `ci-sast-required` (opt-in) | no CodeQL error; SonarQube gate passes | see [`.sast/README.md`](.sast/README.md) |
+
+GitHub bills each job of a **private** repository by the full minute, so an
+11-second job costs a minute. Add a short check as a step of the `lint` job,
+with `if: ${{ !cancelled() && … }}` so it runs even when another step failed.
+Give a check its own job only when it is long or needs isolation.
 
 Before opening: issue linked, PR title a Conventional Commit, branch rebased, `just test_lint-workflows` run if you
 touched `.github/`, tests and docs updated. Saying whether AI

@@ -37,9 +37,11 @@ jobs:
       pull-requests: read
     outputs:
       devshell: ${{ steps.filter.outputs.devshell }}
+      nixcache: ${{ steps.filter.outputs.nixcache }}
       dockerfile: ${{ steps.filter.outputs.dockerfile }}
       compose: ${{ steps.filter.outputs.compose }}
       workflow: ${{ steps.filter.outputs.workflow }}
+      tooling: ${{ steps.filter.outputs.tooling }}
       dependencies: ${{ steps.filter.outputs.dependencies }}
       node: ${{ steps.filter.outputs.node }}
       stack: ${{ steps.filter.outputs.stack }}
@@ -57,9 +59,11 @@ jobs:
           self='^\.github/workflows/ci\.yml$'
           declare -A re=(
             [devshell]="$self|^(flake\.(nix|lock)|shell\.nix|justfile|docker-compose\.yml)$|^nix/|^\.github/actions/"
+            [nixcache]='^\.github/actions/setup-devshell/'
             [dockerfile]="$self|(^|/)(Dockerfile|Containerfile)(\.|$)|^\.hadolint\.ya?ml$"
             [compose]="$self|^docker-compose\.yml$|^\.env\.example$"
             [workflow]="$self|^\.github/"
+            [tooling]="$self|^(\.github|nix|scripts|tests)/|^(\.envrc|adopt\.py|docker-compose\.yml|flake\.nix|justfile)$"
             [dependencies]="$self|(lock|\.lock)(\.json|\.yaml)?$|(^|/)(package\.json|go\.mod|go\.sum|requirements.*\.txt|Cargo\.toml|pom\.xml)$"
             [node]="$self|^(backend|frontend)/"
             [stack]="$self|^\.env\.example$|^(backend|frontend|nix)/|^docker-compose\.yml$|(^|/)(Dockerfile|Containerfile)"
@@ -82,6 +86,9 @@ jobs:
     if: needs.changes.outputs.devshell == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    permissions:
+      contents: read
+      actions: write # setup-devshell purges outdated caches
     env:
       PODMAN_NO_SOCKET: "1" # don't spawn a Podman API socket in CI
     steps:
@@ -105,20 +112,26 @@ jobs:
 
       - name: Enter the dev shell and sanity-check tooling
         run: |
-          nix develop --command bash -euo pipefail -c '
+          # --profile keeps the shell's own builds in the cache (see setup-devshell)
+          nix develop --profile "$RUNNER_TEMP/devshell" --command bash -euo pipefail -c '
             just --list
             podman --version
             podman-compose -f docker-compose.yml config >/dev/null
           '
 
-  # Every Dockerfile / Containerfile tracked in the repo -- a new one is
-  # picked up without touching this workflow. Mounts the repo so hadolint
-  # reads a root .hadolint.yaml if one exists.
-  dockerfile-lint:
-    needs: changes
-    if: needs.changes.outputs.dockerfile == 'true'
+  # A new Nix or cache-nix-action can write a cache it cannot read back, which
+  # only shows on the next run. When setup-devshell changes, restore at once the
+  # cache `devshell` has just saved.
+  devshell-cache:
+    needs: [changes, devshell]
+    if: github.event_name == 'pull_request' && needs.changes.outputs.nixcache == 'true'
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      actions: write # setup-devshell purges outdated caches
+    env:
+      PODMAN_NO_SOCKET: "1"
     steps:
       - uses: step-security/harden-runner@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab # v2.24.0
         with:
@@ -128,7 +141,44 @@ jobs:
         with:
           persist-credentials: false
 
+      - uses: ./.github/actions/setup-devshell # zizmor: ignore[self-repository] -- actionlint rejects `$/`
+        id: setup
+
+      - name: The cache saved by `devshell` was restored
+        env:
+          CACHE: ${{ steps.setup.outputs.cache }}
+        run: |
+          if [ "$CACHE" != hit ]; then
+            echo "::error::Nix store cache: $CACHE (expected hit) -- see docs/troubleshooting/ci/nix-cache-restore-fails.md"
+            exit 1
+          fi
+
+  # The short checks share one job: a private repository pays every job by the
+  # full minute, so add a step here rather than a job. `!cancelled()` runs each
+  # step even if an earlier one failed, so one run reports every problem.
+  lint:
+    needs: changes
+    if: >-
+      needs.changes.outputs.dockerfile == 'true' || needs.changes.outputs.compose == 'true'
+      || needs.changes.outputs.workflow == 'true' || needs.changes.outputs.dependencies == 'true'
+      || needs.changes.outputs.tooling == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: step-security/harden-runner@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab # v2.24.0
+        with:
+          egress-policy: audit
+
+      - id: checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      # Every Dockerfile / Containerfile tracked in the repo -- a new one is
+      # picked up without touching this workflow. Mounts the repo so hadolint
+      # reads a root .hadolint.yaml if one exists.
       - name: Lint every Dockerfile with hadolint
+        if: ${{ !cancelled() && steps.checkout.outcome == 'success' && needs.changes.outputs.dockerfile == 'true' }}
         run: |
           set -uo pipefail
           mapfile -t files < <(git ls-files -- \
@@ -153,94 +203,44 @@ jobs:
           done
           exit "$failed"
 
-  # The compose file parses and interpolates cleanly with the example .env.
-  compose-lint:
-    needs: changes
-    if: needs.changes.outputs.compose == 'true'
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    steps:
-      - uses: step-security/harden-runner@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab # v2.24.0
-        with:
-          egress-policy: audit
+      - name: Validate docker-compose.yml with the example .env
+        if: ${{ !cancelled() && steps.checkout.outcome == 'success' && needs.changes.outputs.compose == 'true' }}
+        run: |
+          cp .env.example .env
+          docker compose config --quiet
 
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-
-      - name: Load .env
-        run: cp .env.example .env
-
-      - name: Validate docker-compose.yml
-        run: docker compose config --quiet
-
-  # Every workflow under .github/workflows, including a shellcheck pass on each
-  # `run:` script (bundled in the actionlint image).
-  workflow-lint:
-    needs: changes
-    if: needs.changes.outputs.workflow == 'true'
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    steps:
-      - uses: step-security/harden-runner@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab # v2.24.0
-        with:
-          egress-policy: audit
-
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-
+      # Every workflow under .github/workflows, including a shellcheck pass on each
+      # `run:` script (bundled in the actionlint image).
       - name: Lint with actionlint 1.7.12
+        if: ${{ !cancelled() && steps.checkout.outcome == 'success' && needs.changes.outputs.workflow == 'true' }}
         run: >-
           docker run --rm -v "$PWD:/repo:ro" -w /repo
           docker.io/rhysd/actionlint@sha256:b1934ee5f1c509618f2508e6eb47ee0d3520686341fec936f3b79331f9315667
           -color
 
-  # Security audit of every workflow and action; findings show as PR annotations.
-  # Keep the version in sync with nix/zizmor.nix.
-  zizmor:
-    needs: changes
-    if: needs.changes.outputs.workflow == 'true'
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    steps:
-      - uses: step-security/harden-runner@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab # v2.24.0
-        with:
-          egress-policy: audit
-
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-
+      # Security audit of every workflow and action; findings show as PR annotations.
+      # Keep the version in sync with nix/zizmor.nix.
       - name: Audit workflows with zizmor
+        if: ${{ !cancelled() && steps.checkout.outcome == 'success' && needs.changes.outputs.workflow == 'true' }}
         env:
           GH_TOKEN: ${{ github.token }} # online audits (impostor commits, known-vulnerable actions)
         run: pipx run zizmor==1.31.1 --format github .github/
 
-  # Software-composition analysis of THIS branch: osv-scanner finds every
-  # lockfile in the repo (npm, pip, go, cargo, maven, ...) and checks it
-  # against the OSV database, so it needs no per-language setup.
-  #
-  # Gate: fails on any Critical or High advisory (CVSS >= 7), on 5 or more
-  # Moderate+Low, or when the scan cannot complete -- an unknown posture is not
-  # a passing one. No lockfile at all passes. Advisories without a CVSS score
-  # count as Moderate. Counts and advisories land in the job summary and the
-  # raw report uploads as an artifact, pass or fail.
-  dependencies-audit:
-    needs: changes
-    if: needs.changes.outputs.dependencies == 'true'
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    steps:
-      - uses: step-security/harden-runner@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab # v2.24.0
-        with:
-          egress-policy: audit
+      - name: Test the tooling
+        if: ${{ !cancelled() && steps.checkout.outcome == 'success' && needs.changes.outputs.tooling == 'true' }}
+        run: python3 -m unittest discover -s tests -v
 
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-
+      # Software-composition analysis of THIS branch: osv-scanner finds every
+      # lockfile in the repo (npm, pip, go, cargo, maven, ...) and checks it
+      # against the OSV database, so it needs no per-language setup.
+      #
+      # Gate: fails on any Critical or High advisory (CVSS >= 7), on 5 or more
+      # Moderate+Low, or when the scan cannot complete -- an unknown posture is not
+      # a passing one. No lockfile at all passes. Advisories without a CVSS score
+      # count as Moderate. Counts and advisories land in the job summary and the
+      # raw report uploads as an artifact, pass or fail.
       - name: Scan lockfiles with osv-scanner 2.7.0
+        if: ${{ !cancelled() && steps.checkout.outcome == 'success' && needs.changes.outputs.dependencies == 'true' }}
         run: |
           set -uo pipefail
           mkdir -p dependency-audit
@@ -303,7 +303,7 @@ jobs:
           exit "$fail"
 
       - name: Upload the raw audit report
-        if: always()
+        if: ${{ !cancelled() && needs.changes.outputs.dependencies == 'true' }}
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: dependency-audit
@@ -314,16 +314,10 @@ jobs:
   node:
     needs: changes
     if: needs.changes.outputs.node == 'true'
-    name: node (${{ matrix.service }})
     runs-on: ubuntu-latest
-    timeout-minutes: 10
-    strategy:
-      fail-fast: false
-      matrix:
-        service: [backend, frontend] # CUSTOMISE: one entry per Node.js service
-    defaults:
-      run:
-        working-directory: ${{ matrix.service }}
+    timeout-minutes: 15
+    env:
+      SERVICES: backend frontend # CUSTOMISE: one folder per Node.js service
     steps:
       - uses: step-security/harden-runner@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab # v2.24.0
         with:
@@ -337,17 +331,29 @@ jobs:
         with:
           node-version: 24
           cache: npm
-          cache-dependency-path: ${{ matrix.service }}/package-lock.json
+          cache-dependency-path: "*/package-lock.json"
 
-      - run: npm ci
-      - run: npm run lint
-      - name: Generate the Prisma client
-        if: hashFiles(format('{0}/prisma/schema.prisma', matrix.service)) != ''
-        run: npx prisma generate
-      - run: npm test
-      - name: Build
-        if: matrix.service == 'frontend'
-        run: npm run build
+      - name: Lint, test and build every service
+        run: |
+          set -uo pipefail
+          check() {
+            cd "$1" || return 1
+            npm ci && npm run lint || return 1
+            if [ -f prisma/schema.prisma ]; then npx prisma generate || return 1; fi
+            npm test && npm run build --if-present
+          }
+          failed=0
+          for service in $SERVICES; do
+            echo "::group::$service"
+            if (check "$service"); then result=ok; else result=failed; fi
+            echo "::endgroup::"
+            echo "$result    $service"
+            if [ "$result" = failed ]; then
+              echo "::error::$service: lint, test or build failed"
+              failed=1
+            fi
+          done
+          exit "$failed"
 
   # How the services work together: boots the whole compose stack and calls
   # every route through the proxy. CUSTOMISE the checks when you replace the
@@ -426,16 +432,14 @@ jobs:
   # Single stable check for the branch ruleset to require.
   # Add a job to `needs` here to make it mandatory to the branch ruleset.
   ci-required:
-    if: always()
+    # Drafts cannot be merged, and ready_for_review starts a new run.
+    if: ${{ always() && github.event.pull_request.draft != true }}
     needs:
       - changes
       - devshell
-      - dockerfile-lint
-      - compose-lint
-      - workflow-lint
-      - zizmor
+      - devshell-cache
+      - lint
       - node
-      - dependencies-audit
       - stack
     runs-on: ubuntu-latest
     timeout-minutes: 5

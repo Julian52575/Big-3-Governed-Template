@@ -138,7 +138,7 @@ Edit the lines marked `CUSTOMISE`:
 | File | What to change |
 | ---- | -------------- |
 | `.github/workflows/release-to-ghcr.yml` | the `matrix.include` list: one `image` / `context` per image you publish. Images land at `ghcr.io/<owner>/<repo>-<image>`; set each package's visibility in *Packages* after the first push. |
-| `.github/workflows/ci.yml` → `node` | the `service` matrix: one entry per Node.js folder |
+| `.github/workflows/ci.yml` → `node` | `SERVICES`: one entry per Node.js folder |
 | `.github/workflows/ci.yml` → `stack` | the URLs `Call every service through the proxy` checks, once you replace the example services |
 | `.github/workflows/ci-sast.yml` → `codeql` | `languages:` (ships with `actions, javascript-typescript`); compiled languages may need another `build-mode` |
 | `.github/workflows/ci-sast.yml` → `sonarqube` | steps that generate coverage reports |
@@ -146,9 +146,8 @@ Edit the lines marked `CUSTOMISE`:
 | `.sast/sonar-project.properties` | `sonar.organization`, `sonar.projectKey`, `sonar.sources`, coverage report paths. In SonarQube Cloud, turn **Automatic Analysis off**. |
 | `.github/workflows/check-conventional-commit-pr-title.yml` and `.githooks/check-conventional-commit-msg` | the allowed commit types — keep both lists identical |
 
-Nothing to configure for: `devshell`, `dockerfile-lint`, `compose-lint`,
-`workflow-lint`, `zizmor` and `dependencies-audit` (they discover files on
-their own), `openssf-scorecard.yml`.
+Nothing to configure for: `devshell` and `lint` (they discover files on their
+own), `openssf-scorecard.yml`.
 
 Keep `ci-required`'s `needs:` list in `ci.yml` in step with your jobs: a job
 is only mandatory once it is listed there. When you add a workflow, follow the
