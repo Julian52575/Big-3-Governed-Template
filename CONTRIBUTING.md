@@ -101,6 +101,15 @@ that replaces the backend keeps the recipe and supplies its own generator.
   `just doc_api get /items`, it prints its schemas too, which is the quickest way to
   hand it to a coding agent.
 
+#### Software bill of materials
+
+`just doc_sbom` lists everything the project depends on and saves it as
+`sbom.cdx.json` ([CycloneDX](https://cyclonedx.org/), git-ignored):
+npm packages (development ones included), GitHub Actions, container images,
+dev-shell tools and the nixpkgs revisions. `just doc_sbom --list` prints every
+entry. Each release carries the file as an asset; the published images also have
+their own SBOM, which covers the operating system packages inside them.
+
 ### 3. Pull requests
 
 - Fill in the template and link the issue with `Closes #NNN`. The PR title
@@ -155,7 +164,7 @@ and changelog; merging it tags the release (no `v` prefix), and
 
 `just`, `podman`/`podman-compose`, `actionlint` + `shellcheck`, `zizmor`
 (same version as CI), `check-jsonschema`, `pin-github-action` (pins `uses:` to
-commit SHAs) and `jq`.
+commit SHAs), `syft` and `jq`.
 
 ## Troubleshooting
 
