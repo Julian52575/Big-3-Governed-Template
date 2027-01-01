@@ -3,36 +3,34 @@ set shell := ["bash", "-eu", "-c"]
 # Recipes also get their arguments as "$@", so quoted arguments stay intact.
 set positional-arguments := true
 
-# Every recipe goes through this: podman if installed (the nix shell provides
-# it), else docker. IN_NIX_SHELL alone does not prove podman is there.
-tool := `command -v podman >/dev/null && echo podman || echo docker`
-compose-base := tool + " compose"
+compose-base := "docker compose"
 # Every recipe but dev_up selects the monitoring too, so stopping or cleaning
 # never misses it.
 compose := compose-base + " --profile monitoring"
-# compose's own default: the directory name without special characters. Exported
-# because podman-compose leaves it empty inside docker-compose.yml.
+# compose's own default: the directory name without special characters
 project := env("COMPOSE_PROJECT_NAME", replace_regex(lowercase(file_name(justfile_directory())), '[^a-z0-9_-]', ""))
-export COMPOSE_PROJECT_NAME := project
 
 # List available recipes
 default:
     @just --list
-    @echo -e "\nusing '{{tool}}' as a container tool."
 
 #### Container
 
-# Start the stack. Pass `-d` to detach (recommended: Ctrl-C on an attached podman-compose can leave processes behind).
-dev_up *args:
+# Start the stack. Pass `-d` to get the terminal back.
+dev_up *args: _mount-points
     @echo "App: http://localhost:${PROXY_PORT:-3000} (through the proxy)"
     {{compose-base}} up {{args}}
     @echo "App: http://localhost:${PROXY_PORT:-3000} (through the proxy)"
 
 # Like `just dev_up`, plus Grafana at /monitoring. Also adds it to a running stack.
-dev_up-monitoring *args:
+dev_up-monitoring *args: _mount-points
     @echo "Monitoring: http://localhost:${PROXY_PORT:-3000}/monitoring/"
     {{compose}} up {{args}}
     @echo "Monitoring: http://localhost:${PROXY_PORT:-3000}/monitoring/"
+
+# (internal) On Linux, Docker would create these as root and npm on the host would fail
+_mount-points:
+    @mkdir -p backend/node_modules frontend/node_modules
 
 # Stop the stack, keeping volumes
 dev_down *args:
@@ -43,20 +41,18 @@ dev_rm *args:
     #!/usr/bin/env bash
     set -euo pipefail
     {{compose}} down --remove-orphans {{args}}
-    {{tool}} images -q \
-        --filter "reference={{project}}*" --filter "reference=localhost/{{project}}*" \
-      | sort -u | xargs -r {{tool}} rmi -f || true
+    docker images -q \
+        --filter "reference={{project}}*" \
+      | sort -u | xargs -r docker rmi -f || true
 
 # Rebuild one service from scratch and recreate it, leaving the rest running: `just dev_rebuild backend`
 dev_rebuild service:
     #!/usr/bin/env bash
     set -euo pipefail
     {{compose}} build --no-cache {{service}}
-    # via the container tool: podman-compose has no `rm`
-    {{tool}} ps -aq --filter "label=com.docker.compose.project.working_dir={{justfile_directory()}}" \
-        --filter "label=com.docker.compose.service={{service}}" | xargs -r {{tool}} rm -f >/dev/null
+    {{compose}} rm --stop --force {{service}}
     # a stale <service>-node-modules volume would hide the image's fresh dependencies
-    {{tool}} volume rm -f "{{project}}_{{service}}-node-modules" >/dev/null 2>&1 || true
+    docker volume rm -f "{{project}}_{{service}}-node-modules" >/dev/null 2>&1 || true
     {{compose}} up -d --no-deps {{service}}
 
 # Like `just dev_rm`, but also delete named volumes -- wipes db data etc.
@@ -77,7 +73,7 @@ dev_nuke *args:
     {{compose}} down --volumes --remove-orphans {{args}}
     just dev_rm
     # catches volumes left by services no longer in the compose file
-    {{tool}} volume prune --force --filter "label=com.docker.compose.project={{project}}"
+    docker volume prune --force --filter "label=com.docker.compose.project={{project}}"
     echo "done"
 
 # (internal) hook run by `nuke` before anything is deleted
@@ -100,7 +96,7 @@ dev_exec service *cmd:
     [ -n "$cid" ] || { echo "no running container for service '{{service}}'"; exit 1; }
     ti=-i; [ -t 0 ] && ti=-ti
     shift # "$@" keeps each argument intact; {{cmd}} would re-split quoted ones
-    exec {{tool}} exec $ti "$cid" "$@"
+    exec docker exec $ti "$cid" "$@"
 
 # Open an interactive shell in a service container: `just dev_sh frontend`
 dev_sh service:
@@ -109,7 +105,7 @@ dev_sh service:
     cid="$(just _cid {{service}})"
     [ -n "$cid" ] || { echo "no running container for service '{{service}}'"; exit 1; }
     ti=-i; [ -t 0 ] && ti=-ti
-    exec {{tool}} exec $ti "$cid" sh -c 'exec "$(command -v bash || command -v sh)"'
+    exec docker exec $ti "$cid" sh -c 'exec "$(command -v bash || command -v sh)"'
 
 # Detach with Ctrl-C (non-tty services) or ctrl-p ctrl-q; the container keeps running.
 # Attach this terminal to a running service's live stdio: `just dev_attach frontend`
@@ -118,15 +114,15 @@ dev_attach service:
     set -euo pipefail
     cid="$(just _cid {{service}})"
     [ -n "$cid" ] || { echo "no running container for service '{{service}}'"; exit 1; }
-    exec {{tool}} attach --sig-proxy=false "$cid"
+    exec docker attach --sig-proxy=false "$cid"
 
 # (internal) print the container id for a compose service in this project
 _cid service:
-    @{{tool}} ps -q --filter "label=com.docker.compose.project.working_dir={{justfile_directory()}}" --filter "label=com.docker.compose.service={{service}}" | head -n1
+    @docker ps -q --filter "label=com.docker.compose.project.working_dir={{justfile_directory()}}" --filter "label=com.docker.compose.service={{service}}" | head -n1
 
 # Diagnose the stack: prints what looks wrong; full report in .compose-diagnostic-<time>.md to share
 other_compose-diagnostic:
-    @python3 scripts/compose_diagnostic.py --tool {{tool}}
+    @python3 scripts/compose_diagnostic.py
 
 # Search the glossary; without a term, list every entry
 doc_glossary *term:
@@ -134,13 +130,13 @@ doc_glossary *term:
 
 # List everything the project depends on and save it as sbom.cdx.json (CycloneDX)
 doc_sbom *args:
-    @python3 scripts/sbom.py --tool {{tool}} "$@"
+    @python3 scripts/sbom.py "$@"
 
 #### SAST
 
 # Run Semgrep (the rules CI uses); the report is saved in .sast/local/
 test_sast:
-    @python3 .sast/bin/semgrep.py scan --tool {{tool}}
+    @python3 .sast/bin/semgrep.py scan
 
 # Print the last `just test_sast` report and whether it matches the worktree
 test_sast-report:
@@ -152,8 +148,8 @@ doc_api *args:
 
 # Rebuild backend/openapi.json from the routes (the stack need not be running)
 doc_api-generate:
-    {{tool}} build -q -t {{project}}-openapi -f backend/Dev.Dockerfile backend
-    {{tool}} run --rm -v "$PWD/backend/src:/app/src:ro,z" {{project}}-openapi node src/openapi.js > backend/openapi.json.tmp
+    docker build -q -t {{project}}-openapi -f backend/Dev.Dockerfile backend
+    docker run --rm -v "$PWD/backend/src:/app/src:ro,z" {{project}}-openapi node src/openapi.js > backend/openapi.json.tmp
     @# Written in place: the swagger container mounts this very file.
     cat backend/openapi.json.tmp > backend/openapi.json && rm backend/openapi.json.tmp
 
@@ -184,7 +180,7 @@ dev_database-dump:
     # computed once, so the file written and the name printed always match
     out="db_backup_$(date +%Y%m%d_%H%M%S).dump"
     # via a temp file: a failed pg_dump must not leave an empty "backup"
-    {{tool}} exec "$cid" pg_dump -U "${POSTGRES_USER}" -d "${POSTGRES_DB}" -Fc > "$out.part" \
+    docker exec "$cid" pg_dump -U "${POSTGRES_USER}" -d "${POSTGRES_DB}" -Fc > "$out.part" \
         || { rm -f "$out.part"; exit 1; }
     mv "$out.part" "$out"
     echo "Dumped database into $out"
@@ -195,7 +191,7 @@ dev_database-pipe file:
     set -euo pipefail
     [[ -f "{{file}}" ]] || { echo "{{file}} not found" >&2; exit 1; }
     source <(just _ensure-db)
-    {{tool}} exec -i "$cid" pg_restore -U "${POSTGRES_USER}" -d "${POSTGRES_DB}" --clean --if-exists < "{{file}}"
+    docker exec -i "$cid" pg_restore -U "${POSTGRES_USER}" -d "${POSTGRES_DB}" --clean --if-exists < "{{file}}"
     echo "Restored {{file}} into the database"
 
 # (internal) start `db` if it is down, wait for it, and print `cid=<id>`.
@@ -209,10 +205,10 @@ _ensure-db:
         {{compose}} up -d db >&2
         for _ in $(seq 1 30); do
             cid="$(just _cid db)"
-            [[ -n "$cid" ]] && {{tool}} exec "$cid" pg_isready -U "${POSTGRES_USER}" >/dev/null 2>&1 && break
+            [[ -n "$cid" ]] && docker exec "$cid" pg_isready -U "${POSTGRES_USER}" >/dev/null 2>&1 && break
             sleep 1
         done
-        echo "trap '{{tool}} stop $cid >/dev/null || true' EXIT"
+        echo "trap 'docker stop $cid >/dev/null || true' EXIT"
     fi
     [[ -n "$cid" ]] || { echo "could not find the db container" >&2; exit 1; }
     echo "cid=$cid"

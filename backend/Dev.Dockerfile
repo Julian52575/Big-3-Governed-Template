@@ -11,6 +11,6 @@ COPY prisma.config.ts ./
 COPY prisma ./prisma
 RUN npx prisma generate
 EXPOSE 3000
-# Root here is the unprivileged host user (rootless Podman) and owns the bind mount.
+# Root can write to the bind mount whoever owns it; development only.
 # nosemgrep: dockerfile.security.missing-user.missing-user
 CMD ["sh", "-c", "npx prisma migrate deploy && exec npm run dev"]

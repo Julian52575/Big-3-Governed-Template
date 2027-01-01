@@ -1,4 +1,4 @@
-# Each service is its own build context, so the root .containerignore
+# Each service is its own build context, so the root .dockerignore
 # does not apply here.
 node_modules
 dist

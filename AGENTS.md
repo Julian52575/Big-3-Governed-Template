@@ -45,7 +45,7 @@ source of truth. The hard rules:
   binary when upstream publishes one, else an official package (a PyPI
   wheel), else the newest build on `cache.nixos.org` (nixpkgs-unstable) with
   its version asserted. Never override a nixpkgs package's source: that
-  compiles on every machine. Only the Podman stack follows nixpkgs directly.
+  compiles on every machine.
 - **No OS-specific scripts**: new helper scripts are Python 3 (standard
   library only, like `adopt.py`), not shell, so they run on Linux, macOS and
   Windows. `justfile` recipes stay one-liners that call them.

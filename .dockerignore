@@ -1,1 +1,8 @@
-.containerignore
+# Keep image build contexts small.
+.git
+.github
+.direnv
+.env
+.env.example
+*.md
+LICENSE

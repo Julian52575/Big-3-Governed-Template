@@ -11,7 +11,7 @@
 # the `monitoring` profile adds it (`just dev_up-monitoring`).
 #
 # Traefik discovers routes from each container's `traefik.*` labels through
-# the Podman API socket that the Nix dev shell exposes as $DOCKER_SOCK.
+# the Docker API socket; set DOCKER_SOCK in .env if yours is not the default.
 #
 # This file is for local development: frontend and backend build from their
 # Dev.Dockerfile and bind-mount their source for hot reload; node_modules
@@ -20,8 +20,7 @@
 # Release images build from each folder's Dockerfile. After changing a
 # Dev.Dockerfile or package.json, run `just dev_rebuild <service>`. Healthchecks
 # poll every second so `up --wait` and `depends_on` return as soon as a
-# service is ready. Write them as CMD-SHELL strings: podman-compose re-quotes
-# CMD arrays and breaks inline code.
+# service is ready.
 #
 # Every volume is named (listed under `volumes:` at the end): an anonymous one
 # escapes `just other_compose-diagnostic` and the project's cleanup. That includes
@@ -46,8 +45,8 @@ services:
       - --metrics.otlp.http.endpoint=http://monitoring:4318/v1/metrics
       - --metrics.otlp.pushinterval=5s
       - --ping=true                 # /ping on the dashboard's `traefik` entrypoint, for the healthcheck
-    # Published on 127.0.0.1 only: without an address, Docker and Podman
-    # publish on every interface, which on a server exposes the stack -- and
+    # Published on 127.0.0.1 only: without an address, Docker
+    # publishes on every interface, which on a server exposes the stack -- and
     # the unauthenticated dashboard -- to the network. Set PROXY_BIND=0.0.0.0
     # to share the app on the LAN; the dashboard stays local.
     ports:

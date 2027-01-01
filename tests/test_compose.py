@@ -34,9 +34,18 @@ class MonitoringProfile(unittest.TestCase):
 
     def test_only_dev_up_leaves_the_monitoring_out(self):
         justfile = (ROOT / "justfile").read_text(encoding="utf-8")
-        recipes = re.findall(r"(?m)^([\w-]+)[^\n]*:\n((?:    .*\n|\n)+)", justfile)
+        recipes = re.findall(r"(?m)^([\w-]+)[^\n:]*:(?: [\w -]+)?\n((?:    .*\n|\n)+)", justfile)
         self.assertEqual([name for name, body in recipes if "{{compose-base}}" in body], ["dev_up"])
         self.assertIn('--profile monitoring"', justfile)
+
+    def test_mount_points_exist_before_docker_creates_them(self):
+        # Docker creates a missing one as root, and npm on the host then fails
+        justfile = (ROOT / "justfile").read_text(encoding="utf-8")
+        mounted = set(re.findall(r"(?m)^      - ([\w-]+)-node-modules:/app/node_modules", "".join(self.services.values())))
+        self.assertTrue(mounted)
+        for service in mounted:
+            self.assertIn(f"{service}/node_modules", justfile)
+        self.assertEqual(len(re.findall(r"(?m)^dev_up\S* \*args: _mount-points$", justfile)), 2)
 
     def test_cpu_is_read_from_the_counter(self):
         # the ready-made ratio is an average since the container started
@@ -44,10 +53,9 @@ class MonitoringProfile(unittest.TestCase):
         self.assertIn("rate(container_cpu_usage_nanoseconds_total", dashboard)
         self.assertNotIn("container_cpu_utilization", dashboard)
 
-    def test_recipes_pass_the_project_name(self):
-        # podman-compose leaves it empty, and the container metrics are filtered by it
+    def test_monitoring_knows_the_project_name(self):
+        # the container metrics are filtered by it; compose fills it in
         self.assertIn("COMPOSE_PROJECT: ${COMPOSE_PROJECT_NAME}", self.services["monitoring"])
-        self.assertIn("export COMPOSE_PROJECT_NAME :=", (ROOT / "justfile").read_text(encoding="utf-8"))
 
 
 class Dashboard(unittest.TestCase):

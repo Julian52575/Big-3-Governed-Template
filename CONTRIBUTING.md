@@ -14,10 +14,9 @@ the [Code of Conduct](CODE_OF_CONDUCT.md).
 [direnv](https://direnv.net/) is the fast way in: after `direnv allow`, `cd`
 loads the shell from a cache (`nix print-dev-env`, through a pinned nix-direnv)
 that is rebuilt only when `flake.nix`, `flake.lock`, `.envrc` or `nix/` changes.
-The disk-usage warnings are checked once a day. A Podman service started through
-direnv keeps running; the message it prints says how to stop it.
+The size of the Nix store is checked once a day.
 
-Without Nix: `cp .env.example .env`, install `just` and Podman or Docker, and
+Without Nix: `cp .env.example .env`, install `just` and Docker, and
 run `git config core.hooksPath .githooks`.
 
 ## The chain
@@ -152,7 +151,7 @@ their own SBOM, which covers the operating system packages inside them.
 | `ci-required` ← `devshell-cache` | the Nix store cache restores, when `setup-devshell` changes | — |
 | `ci-required` ← `node` | each Node.js service lints, tests and builds | `npm run lint && npm test` in its folder |
 | `ci-required` ← `lint` | hadolint on every Dockerfile | `hadolint <file>` |
-| `ci-required` ← `lint` | compose file resolves | `podman-compose config` |
+| `ci-required` ← `lint` | compose file resolves | `docker compose config -q` |
 | `ci-required` ← `lint` | workflows lint clean and pass the security audit | `just test_lint-workflows` |
 | `ci-required` ← `lint` | no Critical/High and fewer than 5 Moderate+Low advisories | bump the dependency |
 | `ci-required` ← `lint` | the tooling's own tests (`tests/`) | `just test_tooling` |
@@ -184,7 +183,7 @@ and changelog; merging it tags the release (no `v` prefix), and
 
 ## Tools in the dev shell
 
-`just`, `podman`/`podman-compose`, `actionlint` + `shellcheck`, `zizmor`
+`just`, `actionlint` + `shellcheck`, `zizmor`
 (same version as CI), `check-jsonschema`, `pin-github-action` (pins `uses:` to
 commit SHAs), `syft` and `jq`.
 
@@ -203,7 +202,7 @@ in a subfolder per area, one Markdown file per incident:
 
 ```
 docs/troubleshooting/
-├── podman/not-a-directory-on-wsl.md
+├── docker/port-already-in-use.md
 ├── ci/stack-job-timeout.md
 └── backend/prisma-openssl-missing.md
 ```
@@ -214,15 +213,14 @@ who wasn't there. Same cause as an existing entry? Add an occurrence to it
 instead of a new file; link related entries by relative path. Example:
 
 ```markdown
-# Podman "Not a directory" when starting the stack
+# Port 3000 already in use when starting the stack
 
-**Error:** `just dev_up` fails with `mount ... not a directory` on every container.
+**Error:** `just dev_up` fails with `Bind for 127.0.0.1:3000 failed: port is already allocated`.
 
-**Occurrences:** 2026-01-01 (WSL2, repo under /mnt/c).
+**Occurrences:** 2026-01-01 (Linux, two projects made from the template).
 
-**Cause:** the repo sits on a network/virtualised filesystem; overlay storage
-needs POSIX semantics.
+**Cause:** another stack already publishes the proxy on port 3000.
 
-**Solution:** set `PODMAN_STORAGE_DIR` to a path on a local disk, or move the
-repo into the Linux filesystem.
+**Solution:** stop it with `just dev_down` in its folder, or set another
+`PROXY_PORT` in `.env`.
 ```
