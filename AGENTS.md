@@ -53,6 +53,9 @@ source of truth. The hard rules:
   `adopt.py` and listed in README-ADOPT.md.
 - **Comments** stay short and explain why, not what. Actionable notes use the
   [codetags](CONTRIBUTING.md#codetags) described in CONTRIBUTING.md.
+- Small problems you notice but are not asked to fix go in
+  [docs/issues.md](docs/issues.md), not in the current change. Read it before
+  working on an area, and delete a line in the commit that fixes it.
 - Record incidents and their fixes under `docs/troubleshooting/<area>/`
   (see CONTRIBUTING.md).
 - AI-assisted commits carry a `Co-Authored-By:` trailer naming the assistant.

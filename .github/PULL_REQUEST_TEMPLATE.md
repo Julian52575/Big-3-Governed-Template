@@ -27,4 +27,5 @@ Closes #NNN
 - [ ] The issue this PR resolves (if any) is linked as `Closes #NNN` above
 - [ ] Tests added or updated
 - [ ] Docs updated if behaviour changed
+- [ ] `docs/issues.md` updated: small issues found are added, fixed ones deleted
 - [ ] AI-assisted changes (if any) were reviewed line-by-line by a human before this PR was opened
