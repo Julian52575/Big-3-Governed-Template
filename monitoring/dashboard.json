@@ -393,7 +393,7 @@
     {
       "id": 8,
       "type": "timeseries",
-      "title": "CPU, by container",
+      "title": "CPU, by container (% of one core)",
       "description": "100% is one full core.",
       "datasource": {
         "type": "prometheus",
@@ -414,7 +414,7 @@
           },
           "expr": "sum by (compose_service) (container_cpu_utilization_ratio)",
           "legendFormat": "{{compose_service}}",
-          "interval": "5s"
+          "interval": "15s"
         }
       ],
       "fieldConfig": {
@@ -467,7 +467,7 @@
           },
           "expr": "sum by (compose_service) (container_memory_usage_total_bytes)",
           "legendFormat": "{{compose_service}}",
-          "interval": "5s"
+          "interval": "15s"
         }
       ],
       "fieldConfig": {

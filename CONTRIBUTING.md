@@ -107,8 +107,8 @@ that replaces the backend keeps the recipe and supplies its own generator.
 times per service as the proxy sees them, CPU and memory of each container, and
 the failed requests. Anyone who can reach the proxy can read it; to edit, log in as
 `admin` with `GRAFANA_ADMIN_PASSWORD` from `.env`, then save the change in
-`monitoring/dashboard.json`. It is a development tool: about 1 GB to download and
-over 1 GB of memory. `just dev_up-lightweight` starts the stack without it and
+`monitoring/dashboard.json`. It is a development tool: about 1 GB to download,
+at least 500 MB of memory and about 4% of one core at rest. `just dev_up-lightweight` starts the stack without it and
 without Swagger UI; run `just dev_down` first if they are already running.
 
 ### 3. Pull requests

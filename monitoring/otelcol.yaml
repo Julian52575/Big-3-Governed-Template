@@ -3,7 +3,7 @@
 receivers:
   docker_stats:
     endpoint: unix:///var/run/docker.sock
-    collection_interval: 5s
+    collection_interval: 15s
     container_labels_to_metric_labels:
       com.docker.compose.project: compose_project
       com.docker.compose.service: compose_service
