@@ -6,12 +6,25 @@ description: >
 
   The caller MUST run actions/checkout before this action -- a composite
   action referenced by local path (./.github/actions/...) cannot check out
-  the repository it lives in.
+  the repository it lives in. Its job needs `actions: write`, or outdated
+  caches are never purged.
 
 inputs:
   warm:
-    description: Evaluate the flake and build the dev shell now, so later steps hit a warm store.
+    description: >
+      Evaluate the flake and build the dev shell now, so later steps hit a warm
+      store. With "false", nothing protects the shell from the garbage
+      collection that precedes the cache save: enter it with
+      `nix develop --profile "$RUNNER_TEMP/devshell"` at least once, or the
+      flake's own builds are not cached.
     default: "true"
+
+outputs:
+  cache:
+    description: >
+      "hit" (this exact cache was restored), "miss", or "failed" (the restore
+      broke and was rolled back; the job goes on without a cache).
+    value: ${{ steps.result.outputs.cache }}
 
 runs:
   using: composite
@@ -21,6 +34,12 @@ runs:
       # cache-nix-action cannot merge, which broke every cache restore.
       uses: cachix/install-nix-action@382a9ed9481c7c1f94f68b72ef105b3417c73877 # v32.1.0
 
+    # The restore unpacks the cached database over Nix's own before merging the
+    # two, so a failed merge leaves the wrong one in place.
+    - name: Back up the Nix state
+      shell: bash
+      run: sudo tar -C /nix/var/nix -cf "$RUNNER_TEMP/nix-state.tar" db gcroots profiles
+
     # Caches this repo's Nix store paths in the GitHub Actions cache (no
     # external account/secret needed -- works out of the box for anyone who
     # clones this template). Restores here, saves automatically at job end.
@@ -28,17 +47,46 @@ runs:
     # this mainly helps once the flake grows its own derivations, and saves
     # re-downloading on every run. See the README for the Cachix upgrade path.
     - name: Cache the Nix store
+      id: cache
+      # Only saves time, so it must not fail the job.
+      # See docs/troubleshooting/ci/nix-cache-restore-fails.md.
+      continue-on-error: true
       uses: nix-community/cache-nix-action@7df957e333c1e5da7721f60227dbba6d06080569 # v7.0.2
       with:
-        primary-key: nix-upstream-${{ runner.os }}-${{ hashFiles('flake.nix', 'flake.lock') }}
-        restore-prefixes-first-match: nix-upstream-${{ runner.os }}-
+        # This file's hash is in the key and the restore prefix: a new Nix or
+        # cache-nix-action never restores a database written by the old one.
+        primary-key: nix-upstream-${{ runner.os }}-${{ hashFiles('.github/actions/setup-devshell/action.yml') }}-${{ hashFiles('flake.nix', 'flake.lock', 'nix/**') }}
+        restore-prefixes-first-match: nix-upstream-${{ runner.os }}-${{ hashFiles('.github/actions/setup-devshell/action.yml') }}-
         gc-max-store-size-linux: 1073741824 # 1 GiB, keep under GitHub's 10 GB/repo cache cap
         purge: true
         purge-prefixes: nix-upstream-${{ runner.os }}-
         purge-created: 0
         purge-primary-key: never
 
+    - name: Roll back a failed restore
+      if: steps.cache.outcome == 'failure'
+      shell: bash
+      run: |
+        echo "::warning::the Nix store cache could not be restored; continuing without it"
+        cd /nix/var/nix
+        sudo rm -rf db gcroots profiles # not the whole folder: it holds the daemon's socket
+        sudo tar -xf "$RUNNER_TEMP/nix-state.tar"
+
+    - name: Report the cache result
+      id: result
+      shell: bash
+      env:
+        OUTCOME: ${{ steps.cache.outcome }}
+        HIT: ${{ steps.cache.outputs.hit-primary-key }}
+      run: |
+        if [ "$OUTCOME" = failure ]; then cache=failed
+        elif [ "$HIT" = true ]; then cache=hit
+        else cache=miss; fi
+        echo "cache=$cache" | tee -a "$GITHUB_OUTPUT"
+
+    # --profile registers a garbage collection root; without one, the builds
+    # that are not on cache.nixos.org are deleted before the cache is saved.
     - name: Warm the dev shell
       if: inputs.warm == 'true'
       shell: bash
-      run: nix develop --command true
+      run: nix develop --profile "$RUNNER_TEMP/devshell" --command true
