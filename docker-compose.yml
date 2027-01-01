@@ -11,7 +11,7 @@
 # the `monitoring` profile adds it (`just dev_up-monitoring`).
 #
 # Traefik discovers routes from each container's `traefik.*` labels through
-# the Docker API socket; set DOCKER_SOCK in .env if yours is not the default.
+# `docker-api`, which filters the Docker socket.
 #
 # This file is for local development: frontend and backend build from their
 # Dev.Dockerfile and bind-mount their source for hot reload; node_modules
@@ -27,12 +27,54 @@
 # paths an image declares with VOLUME (postgres: /var/lib/postgresql) -- mount
 # a named volume there. CI's `stack` job fails on any anonymous volume.
 
+# No service keeps root's powers: a process cannot gain any, and starts with
+# none of the capabilities Docker grants by default.
+x-locked-down: &locked-down
+  security_opt: ["no-new-privileges:true"]
+  cap_drop: [ALL]
+
+# For services that bind-mount their source: run as you, so files they create are
+# yours. The capabilities are out of reach of that user; they only serve
+# `docker compose exec -u root <service> bash`, to try a package out with apt.
+x-dev-service: &dev-service
+  <<: *locked-down
+  user: "${DEV_UID:-1000}:${DEV_GID:-1000}"
+  cap_add: [CHOWN, DAC_OVERRIDE, FOWNER, SETGID, SETUID]
+
 services:
+  # The only service with the Docker socket, which gives root on the host. It lets
+  # through the read requests below, and only `proxy` and `monitoring` can reach it.
+  docker-api:
+    <<: *locked-down
+    image: docker.io/wollomatic/socket-proxy:1.14.0
+    user: "0:0" # owns the socket on every host, unlike the docker group's id
+    read_only: true
+    command:
+      - -listenip=0.0.0.0
+      - -allowfrom=0.0.0.0/0 # the network is the limit: see `docker-api` below
+      - -allowGET=(/v1\.[0-9]+)?/(_ping|version|events|containers/json|containers/[a-f0-9]+/(json|stats))
+      - -allowHEAD=/_ping
+      - -allowhealthcheck
+      # Docker restarted: stop, so that compose starts it again on the new socket
+      - -watchdoginterval=30
+      - -stoponwatchdog
+    volumes:
+      - "${DOCKER_SOCK:-/var/run/docker.sock}:/var/run/docker.sock:ro"
+    networks: [docker-api]
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "./healthcheck"]
+      interval: 1s
+      timeout: 1s
+      retries: 10
+      start_period: 1s
+
   proxy:
+    <<: *locked-down
     image: docker.io/library/traefik:v3.7
     command:
       - --providers.docker=true
-      - --providers.docker.endpoint=unix:///var/run/docker.sock
+      - --providers.docker.endpoint=tcp://docker-api:2375
       - --providers.docker.exposedbydefault=false
       - --entrypoints.web.address=:80
       - --api.dashboard=true
@@ -52,8 +94,10 @@ services:
     ports:
       - "${PROXY_BIND:-127.0.0.1}:${PROXY_PORT:-3000}:80"
       - "127.0.0.1:${PROXY_DASHBOARD_PORT:-8080}:8080"
-    volumes:
-      - "${DOCKER_SOCK:-/var/run/docker.sock}:/var/run/docker.sock:ro"
+    depends_on:
+      docker-api:
+        condition: service_healthy
+    networks: [default, docker-api]
     restart: unless-stopped
     healthcheck:
       test: ["CMD", "traefik", "healthcheck", "--ping"]
@@ -63,7 +107,9 @@ services:
       start_period: 1s
 
   db:
+    <<: *locked-down
     image: docker.io/library/postgres:18-alpine
+    user: postgres
     environment:
       POSTGRES_USER: ${POSTGRES_USER:-app}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
@@ -80,6 +126,7 @@ services:
       start_period: 1s
 
   backend:
+    <<: *dev-service
     build:
       context: ./backend
       dockerfile: Dev.Dockerfile
@@ -87,6 +134,7 @@ services:
       - ./backend:/app:z
       - backend-node-modules:/app/node_modules
     environment:
+      HOME: /tmp
       DATABASE_URL: postgresql://${POSTGRES_USER:-app}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB:-app}?schema=public
     depends_on:
       db:
@@ -110,6 +158,9 @@ services:
       start_period: 1s
 
   frontend:
+    <<: *dev-service
+    environment:
+      HOME: /tmp # npm writes its cache there; your user id may have no home in the image
     build:
       context: ./frontend
       dockerfile: Dev.Dockerfile
@@ -134,7 +185,9 @@ services:
 
   # Browsable API reference at /swagger, read from backend/openapi.json.
   swagger:
+    <<: *locked-down
     image: docker.io/swaggerapi/swagger-ui:v5.36.0
+    user: nginx
     environment:
       BASE_URL: /swagger
       SWAGGER_JSON: /spec/openapi.json
@@ -161,6 +214,7 @@ services:
   # CPU and memory of each container. One image with Grafana, Prometheus, Loki
   # and an OpenTelemetry collector; config and dashboard in monitoring/.
   monitoring:
+    <<: *locked-down
     profiles: [monitoring]
     image: docker.io/grafana/otel-lgtm:0.44.0
     # Checked here, not with ${VAR:?}: compose would then demand it in base too.
@@ -183,7 +237,7 @@ services:
       - ./monitoring:/etc/monitoring:ro,z
       - ./monitoring/provisioning.yaml:/otel-lgtm/grafana/conf/provisioning/dashboards/stack.yaml:ro,z
       - monitoring-data:/data
-      - "${DOCKER_SOCK:-/var/run/docker.sock}:/var/run/docker.sock:ro"
+    networks: [default, docker-api]
     depends_on:
       proxy:
         condition: service_started
@@ -200,6 +254,11 @@ services:
       timeout: 5s
       retries: 12
       start_period: 1s
+
+networks:
+  # No way out, and out of reach of the other services.
+  docker-api:
+    internal: true
 
 volumes:
   db-data:

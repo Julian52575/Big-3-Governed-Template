@@ -7,6 +7,9 @@ compose-base := "docker compose"
 # Every recipe but dev_up selects the monitoring too, so stopping or cleaning
 # never misses it.
 compose := compose-base + " --profile monitoring"
+# docker-compose.yml runs the services that mount your source as you
+export DEV_UID := env("DEV_UID", `id -u`)
+export DEV_GID := env("DEV_GID", `id -g`)
 # compose's own default: the directory name without special characters
 project := env("COMPOSE_PROJECT_NAME", replace_regex(lowercase(file_name(justfile_directory())), '[^a-z0-9_-]', ""))
 

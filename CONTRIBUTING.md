@@ -109,6 +109,22 @@ that replaces the backend keeps the recipe and supplies its own generator.
   `just doc_api get /items`, it prints its schemas too, which is the quickest way to
   hand it to a coding agent.
 
+#### Container privileges
+
+Services run without root's powers, and only `docker-api` holds the Docker
+socket, which gives root on the host. It forwards a few read requests from
+`proxy` and `monitoring` and refuses the rest. Two limits: those reads include
+the environment variables, so the passwords, of every container on the machine;
+and containers share the host's kernel, so none of this replaces updates.
+
+- `frontend` and `backend` run as you. To try a system package out:
+  `docker compose exec -u root backend bash`, then `apt-get update && apt-get
+  install <package>`. To keep it, add it to the `Dev.Dockerfile`.
+- A new service starts with `<<: *locked-down`, or `<<: *dev-service` if it
+  mounts source code. If it then fails with `Operation not permitted`, try the
+  image's own user first (`user: nginx`), then `cap_add` the one it needs.
+- `just dev_logs docker-api` shows the requests it refused.
+
 #### Monitoring
 
 `just dev_up` starts the base stack. `just dev_up-monitoring -d` adds Grafana at

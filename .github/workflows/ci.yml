@@ -405,6 +405,16 @@ jobs:
           check "$query=traefik_service_requests_total" 'backend@docker'
           check "$query=container_memory_usage_total_bytes" '"compose_service":"backend"'
 
+      # Creating a container gives root on the host: `proxy` must only read.
+      - name: The Docker API refuses to create a container
+        run: |
+          set -euo pipefail
+          ask() { docker compose exec -T proxy wget -S -O /dev/null "$@" 2>&1 | grep -oE 'HTTP/1.1 [0-9]+' | tail -1 || true; }
+          read=$(ask http://docker-api:2375/version)
+          create=$(ask --post-data='{}' http://docker-api:2375/containers/create)
+          echo "read: $read, create: $create"
+          [ "$read" = "HTTP/1.1 200" ] && [ "$create" = "HTTP/1.1 405" ]
+
       # Every volume must be named: anonymous ones escape compose-diagnostic
       # and cleanup. A VOLUME declared by an image needs a named mount too.
       - name: No anonymous volumes

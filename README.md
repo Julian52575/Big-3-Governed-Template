@@ -41,7 +41,7 @@ Here is an example, courtesy of Hal:
 - Tools pinned by hash, GitHub Actions by commit, npm packages by lockfile; Dependabot proposes the updates.
 - Every pull request is scanned: dependencies (osv-scanner), code (CodeQL, Semgrep, optionally SonarQube), workflows (zizmor).
 - Published images carry an SBOM and provenance, and are signed with cosign; `just doc_sbom` lists everything the project depends on.
-- Containers are published on `127.0.0.1` only; secrets are generated locally and never committed.
+- Containers run without root's powers, behind a filter for the Docker socket, and are published on `127.0.0.1` only; secrets are generated locally and never committed.
 - Weekly [OpenSSF Scorecard](https://scorecard.dev/).
 
 🥗 **Frictionless governance**: the rules are checked by machines, and you can check them first.
@@ -174,6 +174,7 @@ describes every variable, and generates the secrets (`change-me-…`).
 | `.env` | `POSTGRES_USER`, `POSTGRES_PASSWORD`, `POSTGRES_DB` | database access, also used to build the backend's `DATABASE_URL` |
 | `.env` | `GRAFANA_ADMIN_PASSWORD` | `admin` login of `/monitoring`, only needed to edit dashboards |
 | `.env` | `DOCKER_SOCK` | Docker's socket, when it is not `/var/run/docker.sock` |
+| `.env` | `DEV_UID`, `DEV_GID` | user the frontend and backend containers run as; default: you |
 
 The secrets and variables of GitHub Actions are in
 [.github/workflows/README.md](./.github/workflows/README.md#secrets-and-variables).
