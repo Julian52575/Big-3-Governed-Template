@@ -197,9 +197,9 @@ See the [contributors](../../graphs/contributors). For a question or a bug,
 
 <!-- Your stance on using AI in the project. -->
 
-Parts of this repository were drafted with AI assistants. Every AI-assisted
-change is reviewed and tested by a human, and carries a `Co-Authored-By:`
-trailer naming the assistant.
+Parts of this repository were generated with AI assistants. Those commits carry
+a `Co-Authored-By:` trailer naming the assistant, and a pull request can say
+whether AI generated part of it.
 
 ## License
 

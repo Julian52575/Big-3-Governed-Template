@@ -135,8 +135,8 @@ with `if: ${{ !cancelled() && … }}` so it runs even when another step failed.
 Give a check its own job only when it is long or needs isolation.
 
 Before opening: issue linked, PR title a Conventional Commit, branch rebased, `just test_lint-workflows` run if you
-touched `.github/`, tests and docs updated, AI-assisted changes reviewed line
-by line.
+touched `.github/`, tests and docs updated. Saying whether AI
+generated part of it is optional, but be honest if you do.
 
 #### Automated pull requests
 
