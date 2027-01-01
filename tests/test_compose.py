@@ -33,6 +33,12 @@ class CompleteProfile(unittest.TestCase):
         self.assertEqual([name for name, body in recipes if "{{compose-app}}" in body], ["dev_up-lightweight"])
         self.assertIn('--profile complete"', justfile)
 
+    def test_cpu_is_read_from_the_counter(self):
+        # the ready-made ratio is an average since the container started
+        dashboard = (ROOT / "monitoring/dashboard.json").read_text(encoding="utf-8")
+        self.assertIn("rate(container_cpu_usage_nanoseconds_total", dashboard)
+        self.assertNotIn("container_cpu_utilization", dashboard)
+
     def test_recipes_pass_the_project_name(self):
         # podman-compose leaves it empty, and the container metrics are filtered by it
         self.assertIn("COMPOSE_PROJECT: ${COMPOSE_PROJECT_NAME}", self.services["monitoring"])

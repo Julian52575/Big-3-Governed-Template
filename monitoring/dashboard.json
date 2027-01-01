@@ -412,7 +412,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "sum by (compose_service) (container_cpu_utilization_ratio)",
+          "expr": "100 * sum by (compose_service) (rate(container_cpu_usage_nanoseconds_total[1m])) / 1e9",
           "legendFormat": "{{compose_service}}",
           "interval": "15s"
         }
