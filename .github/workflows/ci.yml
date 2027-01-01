@@ -63,10 +63,10 @@ jobs:
             [dockerfile]="$self|(^|/)(Dockerfile|Containerfile)(\.|$)|^\.hadolint\.ya?ml$"
             [compose]="$self|^docker-compose\.yml$|^\.env\.example$"
             [workflow]="$self|^\.github/"
-            [tooling]="$self|^(\.github|nix|scripts|tests)/|^(\.envrc|adopt\.py|docker-compose\.yml|flake\.nix|justfile)$"
+            [tooling]="$self|^(\.github|monitoring|nix|scripts|tests)/|^(\.envrc|adopt\.py|docker-compose\.yml|flake\.nix|justfile)$"
             [dependencies]="$self|(lock|\.lock)(\.json|\.yaml)?$|(^|/)(package\.json|go\.mod|go\.sum|requirements.*\.txt|Cargo\.toml|pom\.xml)$"
             [node]="$self|^(backend|frontend)/"
-            [stack]="$self|^\.env\.example$|^(backend|frontend|nix)/|^docker-compose\.yml$|(^|/)(Dockerfile|Containerfile)"
+            [stack]="$self|^\.env\.example$|^(backend|frontend|monitoring|nix)/|^docker-compose\.yml$|(^|/)(Dockerfile|Containerfile)"
           )
           if [ "$EVENT" = pull_request ]; then
             files=$(gh api --paginate "repos/$REPO/pulls/$PR/files" --jq '.[] | .filename, (.previous_filename // empty)')
@@ -369,6 +369,7 @@ jobs:
     env:
       PROXY: http://127.0.0.1:3000
       DASHBOARD: http://127.0.0.1:8080
+      COMPOSE_PROFILES: monitoring # every service, as `just dev_up-monitoring` does
     steps:
       - uses: step-security/harden-runner@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab # v2.24.0
         with:
@@ -403,6 +404,11 @@ jobs:
           check "$PROXY/api/items" '[' # reaches Postgres through Prisma
           check "$PROXY/swagger/" 'swagger-ui'
           check "$DASHBOARD/api/rawdata" '"routers"'
+          check "$PROXY/monitoring/api/dashboards/uid/stack" '"title":"Stack"'
+          # The requests above, as reported by the proxy, and the container API.
+          query="$PROXY/monitoring/api/datasources/proxy/uid/prometheus/api/v1/query?query"
+          check "$query=traefik_service_requests_total" 'backend@docker'
+          check "$query=container_memory_usage_total_bytes" '"compose_service":"backend"'
 
       # Every volume must be named: anonymous ones escape compose-diagnostic
       # and cleanup. A VOLUME declared by an image needs a named mount too.
