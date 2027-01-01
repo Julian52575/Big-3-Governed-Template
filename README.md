@@ -312,9 +312,9 @@ Useful external references are listed in [docs/RESOURCES.md](docs/RESOURCES.md).
 
 ## AI usage disclosure
 
-Parts of this repository were drafted with Claude Code. Every AI-assisted
-change is reviewed and tested by a human, and carries a `Co-Authored-By:`
-trailer naming the assistant.
+Parts of this repository were generated with Claude Code. Those commits carry a
+`Co-Authored-By:` trailer naming the assistant, and a pull request can say
+whether AI generated part of it.
 
 ---
 
