@@ -41,6 +41,7 @@ jobs:
       dockerfile: ${{ steps.filter.outputs.dockerfile }}
       compose: ${{ steps.filter.outputs.compose }}
       workflow: ${{ steps.filter.outputs.workflow }}
+      tooling: ${{ steps.filter.outputs.tooling }}
       dependencies: ${{ steps.filter.outputs.dependencies }}
       node: ${{ steps.filter.outputs.node }}
       stack: ${{ steps.filter.outputs.stack }}
@@ -62,6 +63,7 @@ jobs:
             [dockerfile]="$self|(^|/)(Dockerfile|Containerfile)(\.|$)|^\.hadolint\.ya?ml$"
             [compose]="$self|^docker-compose\.yml$|^\.env\.example$"
             [workflow]="$self|^\.github/"
+            [tooling]="$self|^(\.github|nix|scripts|tests)/|^(\.envrc|adopt\.py|docker-compose\.yml|flake\.nix|justfile)$"
             [dependencies]="$self|(lock|\.lock)(\.json|\.yaml)?$|(^|/)(package\.json|go\.mod|go\.sum|requirements.*\.txt|Cargo\.toml|pom\.xml)$"
             [node]="$self|^(backend|frontend)/"
             [stack]="$self|^\.env\.example$|^(backend|frontend|nix)/|^docker-compose\.yml$|(^|/)(Dockerfile|Containerfile)"
@@ -159,6 +161,7 @@ jobs:
     if: >-
       needs.changes.outputs.dockerfile == 'true' || needs.changes.outputs.compose == 'true'
       || needs.changes.outputs.workflow == 'true' || needs.changes.outputs.dependencies == 'true'
+      || needs.changes.outputs.tooling == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -222,6 +225,10 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }} # online audits (impostor commits, known-vulnerable actions)
         run: pipx run zizmor==1.31.1 --format github .github/
+
+      - name: Test the tooling
+        if: ${{ !cancelled() && steps.checkout.outcome == 'success' && needs.changes.outputs.tooling == 'true' }}
+        run: python3 -m unittest discover -s tests -v
 
       # Software-composition analysis of THIS branch: osv-scanner finds every
       # lockfile in the repo (npm, pip, go, cargo, maven, ...) and checks it

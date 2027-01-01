@@ -125,6 +125,7 @@ that replaces the backend keeps the recipe and supplies its own generator.
 | `ci-required` ← `lint` | compose file resolves | `podman-compose config` |
 | `ci-required` ← `lint` | workflows lint clean and pass the security audit | `just test_lint-workflows` |
 | `ci-required` ← `lint` | no Critical/High and fewer than 5 Moderate+Low advisories | bump the dependency |
+| `ci-required` ← `lint` | the tooling's own tests (`tests/`) | `just test_tooling` |
 | `ci-required` ← `stack` | the stack boots and every route answers | `just dev_up -d && just dev_logs` |
 | `ci-sast-required` (opt-in) | no CodeQL error; SonarQube gate passes | see [`.sast/README.md`](.sast/README.md) |
 

@@ -150,6 +150,12 @@ test_lint-workflows:
     zizmor .github/
     check-jsonschema --builtin-schema vendor.github-workflows .github/workflows/*.yml
 
+#### Tests
+
+# Test the tooling itself: scripts, compose file, workflows
+test_tooling:
+    python3 -m unittest discover -s tests -v
+
 #### Database
 # Postgres backup/restore in pg_dump's custom format (compressed, restorable
 # with pg_restore) for the `db` service, using POSTGRES_USER / POSTGRES_DB
