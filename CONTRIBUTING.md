@@ -11,6 +11,12 @@ the [Code of Conduct](CODE_OF_CONDUCT.md).
    secrets, enables the git hooks.
 2. `just dev_up -d`, then open <http://localhost:3000>.
 
+[direnv](https://direnv.net/) is the fast way in: after `direnv allow`, `cd`
+loads the shell from a cache (`nix print-dev-env`, through a pinned nix-direnv)
+that is rebuilt only when `flake.nix`, `flake.lock`, `.envrc` or `nix/` changes.
+The disk-usage warnings are checked once a day. A Podman service started through
+direnv keeps running; the message it prints says how to stop it.
+
 Without Nix: `cp .env.example .env`, install `just` and Podman or Docker, and
 run `git config core.hooksPath .githooks`.
 
@@ -104,6 +110,15 @@ that replaces the backend keeps the recipe and supplies its own generator.
   `just doc_api get /items`, it prints its schemas too, which is the quickest way to
   hand it to a coding agent.
 
+#### Software bill of materials
+
+`just doc_sbom` lists everything the project depends on and saves it as
+`sbom.cdx.json` ([CycloneDX](https://cyclonedx.org/), git-ignored):
+npm packages (development ones included), GitHub Actions, container images,
+dev-shell tools and the nixpkgs revisions. `just doc_sbom --list` prints every
+entry. Each release carries the file as an asset; the published images also have
+their own SBOM, which covers the operating system packages inside them.
+
 ### 3. Pull requests
 
 - Fill in the template and link the issue with `Closes #NNN`. The PR title
@@ -159,7 +174,7 @@ and changelog; merging it tags the release (no `v` prefix), and
 
 `just`, `podman`/`podman-compose`, `actionlint` + `shellcheck`, `zizmor`
 (same version as CI), `check-jsonschema`, `pin-github-action` (pins `uses:` to
-commit SHAs) and `jq`.
+commit SHAs), `syft` and `jq`.
 
 ## Troubleshooting
 

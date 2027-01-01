@@ -14,5 +14,6 @@ map (file: pkgs.lib.getBin (import file { inherit pkgs unstable; })) [
   ./openssl.nix
   ./pin-github-action.nix
   ./shellcheck.nix
+  ./syft.nix
   ./zizmor.nix
 ]

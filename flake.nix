@@ -138,19 +138,24 @@
                 echo "podman: warning -- disk backing $STORAGE_ROOT is ''${use_pct}% full" >&2
               fi
 
-              # Both grow unbounded: warn past 10 GiB each.
-              # The host's default store is checked too: this shell redirects
-              # podman away from it, but it still occupies the disk.
-              for podman_dir in "$STORAGE_ROOT" "''${XDG_DATA_HOME:-$HOME/.local/share}/containers/storage"; do
-                podman_kb=$(du -sk "$podman_dir" 2>/dev/null | cut -f1)
-                if [ "''${podman_kb:-0}" -ge 10485760 ] 2>/dev/null; then
-                  echo "podman: warning -- storage at $podman_dir is $((podman_kb / 1048576)) GiB; reclaim with 'podman system prune -a' (outside this shell for the host store)" >&2
+              # Once a day: measuring takes longer than the rest of this hook.
+              usage_stamp="$STORAGE_ROOT/.usage-checked"
+              if [ -z "$(find "$usage_stamp" -mmin -1440 2>/dev/null)" ]; then
+                touch "$usage_stamp"
+                # Both grow unbounded: warn past 10 GiB each.
+                # The host's default store is checked too: this shell redirects
+                # podman away from it, but it still occupies the disk.
+                for podman_dir in "$STORAGE_ROOT" "''${XDG_DATA_HOME:-$HOME/.local/share}/containers/storage"; do
+                  podman_kb=$(du -sk "$podman_dir" 2>/dev/null | cut -f1)
+                  if [ "''${podman_kb:-0}" -ge 10485760 ] 2>/dev/null; then
+                    echo "podman: warning -- storage at $podman_dir is $((podman_kb / 1048576)) GiB; reclaim with 'podman system prune -a' (outside this shell for the host store)" >&2
+                  fi
+                done
+                # Sum the sizes Nix already recorded (~3s); `du` walks every file (~30s on WSL2).
+                nix_bytes=$(nix path-info --all --json 2>/dev/null | jq '(.info // .) | [.[].narSize] | add' 2>/dev/null)
+                if [ "''${nix_bytes:-0}" -ge 10737418240 ] 2>/dev/null; then
+                  echo "nix: warning -- /nix/store is $((nix_bytes / 1073741824)) GiB; reclaim with 'nix-collect-garbage -d'" >&2
                 fi
-              done
-              # Sum the sizes Nix already recorded (~3s); `du` walks every file (~30s on WSL2).
-              nix_bytes=$(nix path-info --all --json 2>/dev/null | jq '(.info // .) | [.[].narSize] | add' 2>/dev/null)
-              if [ "''${nix_bytes:-0}" -ge 10737418240 ] 2>/dev/null; then
-                echo "nix: warning -- /nix/store is $((nix_bytes / 1073741824)) GiB; reclaim with 'nix-collect-garbage -d'" >&2
               fi
 
               printf '%s\n' \
@@ -196,24 +201,30 @@
                   else
                     rm -f "$pidfile"
                     [ -e "$podman_sock" ] && ! _ping && rm -f "$podman_sock"
+                    # 3>&-: direnv's copy of stdout; kept open, it would hang
+                    # whoever reads the output of `direnv exec`.
                     # Own session (setsid) so Ctrl-C / SIGHUP on the interactive
                     # shell can't reach it; only the EXIT trap below stops it.
                     if command -v setsid >/dev/null 2>&1; then
                       setsid sh -c 'echo $$ > "$1"; exec podman system service --time=0 "unix://$2"' \
-                        sh "$pidfile" "$podman_sock" >/dev/null 2>&1 &
+                        sh "$pidfile" "$podman_sock" >/dev/null 2>&1 3>&- &
                     else
                       ( trap "" INT QUIT HUP; echo $$ > "$pidfile"
-                        exec podman system service --time=0 "unix://$podman_sock" >/dev/null 2>&1 ) &
+                        exec podman system service --time=0 "unix://$podman_sock" >/dev/null 2>&1 3>&- ) &
                     fi
                     disown 2>/dev/null || true
                     for _ in $(seq 30); do [ -s "$pidfile" ] && break; sleep 0.1; done
                     owned="$(cat "$pidfile" 2>/dev/null || true)"
                     [ -n "$owned" ] || owned=$!
                     _wait || echo "podman: warning -- API socket $podman_sock did not come up" >&2
-                    echo "podman: started detached API service (pid $owned, stops when this shell exits)" | lolcat
+                    api_until="stops when this shell exits"
+                    [ -z "''${DIRENV_IN_ENVRC:-}" ] || api_until="keeps running; stop it with: kill $owned"
+                    echo "podman: started detached API service (pid $owned, $api_until)" | lolcat
                   fi
-                  # Only the shell that owns the process tears it down.
-                  trap '
+                  # Only the shell that owns the process tears it down. Not under
+                  # direnv: it exports the environment from its own EXIT trap, so
+                  # replacing that one would lose the whole shell.
+                  [ -n "''${DIRENV_IN_ENVRC:-}" ] || trap '
                     _p="'"$owned"'"
                     if [ -n "$_p" ]; then
                       kill "$_p" 2>/dev/null || true
