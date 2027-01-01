@@ -1,0 +1,29 @@
+# Merged over the collector configuration that ships in grafana/otel-lgtm.
+# Adds CPU and memory of this project's containers, read from the container API.
+receivers:
+  docker_stats:
+    endpoint: unix:///var/run/docker.sock
+    collection_interval: 15s
+    container_labels_to_metric_labels:
+      com.docker.compose.project: compose_project
+      com.docker.compose.service: compose_service
+
+processors:
+  # The API lists every container on the host: keep other projects out.
+  filter/project:
+    metrics:
+      metric:
+        - resource.attributes["compose_project"] != "${env:COMPOSE_PROJECT}"
+  # Prometheus only keeps the resource attributes that are on the data points.
+  transform/service:
+    metric_statements:
+      - context: datapoint
+        statements:
+          - set(attributes["compose_service"], resource.attributes["compose_service"])
+
+service:
+  pipelines:
+    metrics/containers:
+      receivers: [docker_stats]
+      processors: [filter/project, transform/service, batch]
+      exporters: [otlp_http/metrics]

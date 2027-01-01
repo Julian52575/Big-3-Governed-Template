@@ -101,6 +101,18 @@ that replaces the backend keeps the recipe and supplies its own generator.
   `just doc_api get /items`, it prints its schemas too, which is the quickest way to
   hand it to a coding agent.
 
+#### Monitoring
+
+`just dev_up` starts the base stack. `just dev_up-monitoring -d` adds Grafana at
+`/monitoring`, also to a stack that is already running: requests, errors and
+response times per service as the proxy sees them, CPU and memory of each
+container, and the failed requests. `just dev_down` stops both.
+
+Anyone who can reach the proxy can read it. To edit, log in as `admin` with
+`GRAFANA_ADMIN_PASSWORD` from `.env`, then save the change in
+`monitoring/dashboard.json`. It costs about 1 GB to download, 3 to 4 GB on disk,
+500 MB of memory and 4% of one core at rest.
+
 ### 3. Pull requests
 
 - Fill in the template and link the issue with `Closes #NNN`. The PR title
