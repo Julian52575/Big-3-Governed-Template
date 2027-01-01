@@ -139,8 +139,8 @@ Give a check its own job only when it is long or needs isolation.
 
 Before opening: issue linked, PR title a Conventional Commit, branch rebased, `just test_lint-workflows` run if you
 touched `.github/`, tests and docs updated, [docs/issues.md](docs/issues.md)
-up to date, AI-assisted changes reviewed line
-by line.
+up to date. Saying whether AI generated part of it is optional, but be honest
+if you do.
 
 #### Automated pull requests
 
