@@ -27,11 +27,11 @@ flowchart LR
 ### 1. Issues
 
 - Open issues through one of the four forms (Feature, Bug, R&D, Debt); blank
-  issues are disabled. Each form adds its type label and `needs-triage`.
+  issues are disabled. Each form adds its type label.
 - **Never** report a vulnerability in a public issue; use the private
   security advisory linked from the *New issue* page.
-- `openssf` and `auto-update` labels are set by workflows, not by hand. When
-  you add a label, describe it and list it here.
+- The `openssf` label is set by a workflow, and `dependencies` by Dependabot,
+  not by hand. When you add a label, describe it and list it here.
 
 ### 2. Branches and commits
 

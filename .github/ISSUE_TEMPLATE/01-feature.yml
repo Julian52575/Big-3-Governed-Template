@@ -1,7 +1,7 @@
 name: Feature
 description: Propose a new capability or an enhancement to an existing one
 title: "[Feature] "
-labels: ["feature", "needs-triage"]
+labels: ["feature"]
 body:
   - type: checkboxes
     attributes:

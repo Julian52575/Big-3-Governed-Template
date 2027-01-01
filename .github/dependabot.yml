@@ -2,6 +2,7 @@ version: 2
 updates:
   - package-ecosystem: github-actions
     directories: ["/", "/.github/actions/setup-devshell"]
+    labels: ["dependencies"]
     schedule:
       interval: weekly
     cooldown:
@@ -14,6 +15,7 @@ updates:
         patterns: ["*"]
   - package-ecosystem: npm
     directories: ["/backend", "/frontend"]
+    labels: ["dependencies"]
     schedule:
       interval: weekly
     cooldown:
@@ -26,6 +28,7 @@ updates:
         patterns: ["*"]
   - package-ecosystem: docker
     directories: ["/backend", "/frontend"]
+    labels: ["dependencies"]
     schedule:
       interval: weekly
     cooldown:
@@ -42,6 +45,7 @@ updates:
         patterns: ["*"]
   - package-ecosystem: docker-compose
     directories: ["/"]
+    labels: ["dependencies"]
     schedule:
       interval: weekly
     cooldown:

@@ -1,7 +1,7 @@
 name: Debt
 description: It works, but the design or code carries technical debt that should be paid down
 title: "[Debt] "
-labels: ["debt", "needs-triage"]
+labels: ["debt"]
 body:
   - type: checkboxes
     attributes:

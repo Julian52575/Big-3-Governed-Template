@@ -128,7 +128,6 @@ jobs:
         run: |
           set -euo pipefail
           gh label create openssf     --force -c '5319E7' -d 'OpenSSF Scorecard audit' >/dev/null
-          gh label create auto-update --force -c '1D76DB' -d 'Opened or updated automatically by a workflow' >/dev/null
 
           branch_url="${GITHUB_SERVER_URL}/${REPO}/tree/openssf-update"
 
@@ -166,7 +165,7 @@ jobs:
             build_body ""
             url=$(gh issue create \
               --title "OpenSSF Scorecard: ${SCORE}/10 (${DATE})" \
-              --label "openssf,auto-update" \
+              --label "openssf" \
               --body-file issue-body.md)
             num=$(basename "$url")
             build_body "$num"

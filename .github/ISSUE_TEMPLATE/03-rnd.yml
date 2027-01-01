@@ -1,7 +1,7 @@
 name: R&D
 description: A research spike or open design question to resolve before committing to build work
 title: "[R&D] "
-labels: ["research", "needs-triage"]
+labels: ["research"]
 body:
   - type: checkboxes
     attributes:

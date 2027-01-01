@@ -94,7 +94,7 @@ gh label create feature      -R "$repo" --force -c '#0E8A16' -d 'New capability 
 gh label create bug          -R "$repo" --force -c '#D73A4A' -d 'Incorrect behaviour'
 gh label create debt         -R "$repo" --force -c '#FBCA04' -d 'Works, but the design or code needs paying down'
 gh label create research     -R "$repo" --force -c '#5319E7' -d 'R&D spike or open design question'
-gh label create needs-triage -R "$repo" --force -c '#BFDADC' -d 'Awaiting maintainer review'
+gh label create dependencies -R "$repo" --force -c '#0366d6' -d 'Pull requests that update a dependency file'
 
 CATTOOL=$(command -v lolcat >/dev/null 2>&1 && echo lolcat || echo cat)
 
