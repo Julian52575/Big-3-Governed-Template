@@ -1,5 +1,29 @@
 # Changelog
 
+## [2.0.0](https://github.com/Julian52575/Big-3-Governed-Template/compare/1.1.0...2.0.0) (2027-01-01)
+
+
+### ⚠ BREAKING CHANGES
+
+* every recipe is renamed, e.g. `just up` is now `just dev_up` and `just sast` is now `just test_sast`.
+* ./adapt.py is now ./adopt.py.
+
+### Bug Fixes
+
+* **backend:** update dependencies with known advisories ([#67](https://github.com/Julian52575/Big-3-Governed-Template/issues/67)) ([d25b1a8](https://github.com/Julian52575/Big-3-Governed-Template/commit/d25b1a88c41dcee4d3092e2dfe32ec926a0775b0))
+* **github:** quote the environment description in the bug form ([deadfc2](https://github.com/Julian52575/Big-3-Governed-Template/commit/deadfc2598eab7e660f599bee9137f8099b7c23c))
+
+
+### Documentation
+
+* make the ai flag in pull requests optional ([25f019f](https://github.com/Julian52575/Big-3-Governed-Template/commit/25f019f4580b25a1d5e3c1b8faf765a95a5d0765))
+
+
+### Code Refactoring
+
+* prefix justfile recipes with dev_, doc_, test_ or other_ ([5021976](https://github.com/Julian52575/Big-3-Governed-Template/commit/5021976875a3aa58ba63dba6046e0970f5d5f981))
+* rename adapt.py and its docs to adopt ([55c5d36](https://github.com/Julian52575/Big-3-Governed-Template/commit/55c5d36bd5423828b4a3f2aac92a55b989fa40f4))
+
 ## [1.1.0](https://github.com/Julian52575/Big-3-Governed-Template/compare/1.0.0...1.1.0) (2026-12-13)
 
 
