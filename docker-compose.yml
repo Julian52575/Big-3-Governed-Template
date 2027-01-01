@@ -25,7 +25,7 @@
 
 services:
   proxy:
-    image: docker.io/library/traefik:v3.7
+    image: docker.io/library/traefik:v3.8
     command:
       - --providers.docker=true
       - --providers.docker.endpoint=unix:///var/run/docker.sock
@@ -53,7 +53,7 @@ services:
       start_period: 1s
 
   db:
-    image: docker.io/library/postgres:18-alpine
+    image: docker.io/library/postgres:19-alpine
     environment:
       POSTGRES_USER: ${POSTGRES_USER:-app}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
