@@ -33,6 +33,11 @@ class CompleteProfile(unittest.TestCase):
         self.assertEqual([name for name, body in recipes if "{{compose-app}}" in body], ["dev_up-lightweight"])
         self.assertIn('--profile complete"', justfile)
 
+    def test_recipes_pass_the_project_name(self):
+        # podman-compose leaves it empty, and the container metrics are filtered by it
+        self.assertIn("COMPOSE_PROJECT: ${COMPOSE_PROJECT_NAME}", self.services["monitoring"])
+        self.assertIn("export COMPOSE_PROJECT_NAME :=", (ROOT / "justfile").read_text(encoding="utf-8"))
+
 
 class Dashboard(unittest.TestCase):
     def test_panels_are_valid(self):

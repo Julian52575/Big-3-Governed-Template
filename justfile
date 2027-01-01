@@ -10,8 +10,10 @@ compose-app := tool + " compose"
 # `complete` adds the development tools (swagger, monitoring). Every recipe but
 # dev_up-lightweight selects it, so stopping or cleaning never misses them.
 compose := compose-app + " --profile complete"
-# compose derives the project name from the directory name
-project := lowercase(file_name(justfile_directory()))
+# compose's own default: the directory name without special characters. Exported
+# because podman-compose leaves it empty inside docker-compose.yml.
+project := env("COMPOSE_PROJECT_NAME", replace_regex(lowercase(file_name(justfile_directory())), '[^a-z0-9_-]', ""))
+export COMPOSE_PROJECT_NAME := project
 
 # List available recipes
 default:
