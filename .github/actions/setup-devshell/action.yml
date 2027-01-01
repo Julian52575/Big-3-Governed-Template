@@ -19,7 +19,7 @@ runs:
     - name: Install Nix
       # Upstream Nix, not Determinate: its database has an extra column that
       # cache-nix-action cannot merge, which broke every cache restore.
-      uses: cachix/install-nix-action@382a9ed9481c7c1f94f68b72ef105b3417c73877 # v32.1.0
+      uses: cachix/install-nix-action@f0447bf06aa65bf41cbcb8dc59be1676534b620c # v32.1.1
 
     # Caches this repo's Nix store paths in the GitHub Actions cache (no
     # external account/secret needed -- works out of the box for anyone who
