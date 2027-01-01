@@ -128,8 +128,8 @@ that replaces the backend keeps the recipe and supplies its own generator.
 | `ci-sast-required` (opt-in) | no CodeQL error; SonarQube gate passes | see [`.sast/README.md`](.sast/README.md) |
 
 Before opening: issue linked, PR title a Conventional Commit, branch rebased, `just test_lint-workflows` run if you
-touched `.github/`, tests and docs updated, AI-assisted changes reviewed line
-by line.
+touched `.github/`, tests and docs updated. Saying whether AI
+generated part of it is optional, but be honest if you do.
 
 #### Automated pull requests
 
