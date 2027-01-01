@@ -6,10 +6,10 @@ set positional-arguments := true
 # Every recipe goes through this: podman if installed (the nix shell provides
 # it), else docker. IN_NIX_SHELL alone does not prove podman is there.
 tool := `command -v podman >/dev/null && echo podman || echo docker`
-compose-app := tool + " compose"
-# `complete` adds the development tools (swagger, monitoring). Every recipe but
-# dev_up-lightweight selects it, so stopping or cleaning never misses them.
-compose := compose-app + " --profile complete"
+compose-base := tool + " compose"
+# Every recipe but dev_up selects the monitoring too, so stopping or cleaning
+# never misses it.
+compose := compose-base + " --profile monitoring"
 # compose's own default: the directory name without special characters. Exported
 # because podman-compose leaves it empty inside docker-compose.yml.
 project := env("COMPOSE_PROJECT_NAME", replace_regex(lowercase(file_name(justfile_directory())), '[^a-z0-9_-]', ""))
@@ -25,13 +25,14 @@ default:
 # Start the stack. Pass `-d` to detach (recommended -- see README).
 dev_up *args:
     @echo "App: http://localhost:${PROXY_PORT:-3000} (through the proxy)"
-    {{compose}} up {{args}}
+    {{compose-base}} up {{args}}
     @echo "App: http://localhost:${PROXY_PORT:-3000} (through the proxy)"
 
-# Like `just dev_up`, without the development tools (API reference, monitoring)
-dev_up-lightweight *args:
-    @echo "App: http://localhost:${PROXY_PORT:-3000} (through the proxy)"
-    {{compose-app}} up {{args}}
+# Like `just dev_up`, plus Grafana at /monitoring. Also adds it to a running stack.
+dev_up-monitoring *args:
+    @echo "Monitoring: http://localhost:${PROXY_PORT:-3000}/monitoring/"
+    {{compose}} up {{args}}
+    @echo "Monitoring: http://localhost:${PROXY_PORT:-3000}/monitoring/"
 
 # Stop the stack, keeping volumes
 dev_down *args:
