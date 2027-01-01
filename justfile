@@ -132,6 +132,10 @@ other_compose-diagnostic:
 doc_glossary *term:
     @python3 scripts/glossary.py "$@"
 
+# List everything the project depends on and save it as sbom.cdx.json (CycloneDX)
+doc_sbom *args:
+    @python3 scripts/sbom.py --tool {{tool}} "$@"
+
 #### SAST
 
 # Run Semgrep (the rules CI uses); the report is saved in .sast/local/

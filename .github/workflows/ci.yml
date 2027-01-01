@@ -58,7 +58,7 @@ jobs:
           # A change to this workflow re-runs everything.
           self='^\.github/workflows/ci\.yml$'
           declare -A re=(
-            [devshell]="$self|^(flake\.(nix|lock)|shell\.nix|justfile|docker-compose\.yml)$|^nix/|^\.github/actions/"
+            [devshell]="$self|^(flake\.(nix|lock)|shell\.nix|\.envrc|justfile|docker-compose\.yml)$|^nix/|^tests/devshell_direnv\.py$|^\.github/actions/"
             [nixcache]='^\.github/actions/setup-devshell/'
             [dockerfile]="$self|(^|/)(Dockerfile|Containerfile)(\.|$)|^\.hadolint\.ya?ml$"
             [compose]="$self|^docker-compose\.yml$|^\.env\.example$"
@@ -118,6 +118,9 @@ jobs:
             podman --version
             podman-compose -f docker-compose.yml config >/dev/null
           '
+
+      - name: Load the dev shell through direnv
+        run: nix shell --inputs-from . nixpkgs#direnv --command python3 tests/devshell_direnv.py -v
 
   # A new Nix or cache-nix-action can write a cache it cannot read back, which
   # only shows on the next run. When setup-devshell changes, restore at once the

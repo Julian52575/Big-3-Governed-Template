@@ -37,3 +37,4 @@ Closes #NNN
 - [ ] The issue this PR resolves (if any) is linked as `Closes #NNN` above
 - [ ] Tests added or updated
 - [ ] Docs updated if behaviour changed
+- [ ] `docs/issues.md` updated: small issues found are added, fixed ones deleted

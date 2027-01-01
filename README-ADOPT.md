@@ -76,6 +76,7 @@ Still by hand:
 - check `LICENSE` (the template is MIT: keep its copyright notice and add your
   own, or ask before relicensing) and keep the README's *Built from* credit
   line, which `--rename` leaves alone;
+- empty the *Open* list of `docs/issues.md`: those are the template's;
 - check `SECURITY.md` (response time, supported versions; private reporting is
   enabled by `--governance`);
 - the README: delete the *Big 3* part (keep the credit line) and fill in

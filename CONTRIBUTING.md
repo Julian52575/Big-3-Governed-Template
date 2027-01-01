@@ -11,6 +11,12 @@ the [Code of Conduct](CODE_OF_CONDUCT.md).
    secrets, enables the git hooks.
 2. `just dev_up -d`, then open <http://localhost:3000>.
 
+[direnv](https://direnv.net/) is the fast way in: after `direnv allow`, `cd`
+loads the shell from a cache (`nix print-dev-env`, through a pinned nix-direnv)
+that is rebuilt only when `flake.nix`, `flake.lock`, `.envrc` or `nix/` changes.
+The disk-usage warnings are checked once a day. A Podman service started through
+direnv keeps running; the message it prints says how to stop it.
+
 Without Nix: `cp .env.example .env`, install `just` and Podman or Docker, and
 run `git config core.hooksPath .githooks`.
 
@@ -30,6 +36,9 @@ flowchart LR
   issues are disabled. Each form adds its type label and `needs-triage`.
 - **Never** report a vulnerability in a public issue; use the private
   security advisory linked from the *New issue* page.
+- **Small issues** (minutes to fix, nothing to discuss) go in
+  [docs/issues.md](docs/issues.md) instead, in the PR you are working on. Every
+  PR adds the ones it found and deletes the ones it fixed.
 - `openssf` and `auto-update` labels are set by workflows, not by hand. When
   you add a label, describe it and list it here.
 
@@ -113,6 +122,15 @@ Anyone who can reach the proxy can read it. To edit, log in as `admin` with
 `monitoring/dashboard.json`. It costs about 1 GB to download, 3 to 4 GB on disk,
 500 MB of memory and 4% of one core at rest.
 
+#### Software bill of materials
+
+`just doc_sbom` lists everything the project depends on and saves it as
+`sbom.cdx.json` ([CycloneDX](https://cyclonedx.org/), git-ignored):
+npm packages (development ones included), GitHub Actions, container images,
+dev-shell tools and the nixpkgs revisions. `just doc_sbom --list` prints every
+entry. Each release carries the file as an asset; the published images also have
+their own SBOM, which covers the operating system packages inside them.
+
 ### 3. Pull requests
 
 - Fill in the template and link the issue with `Closes #NNN`. The PR title
@@ -147,8 +165,9 @@ with `if: ${{ !cancelled() && … }}` so it runs even when another step failed.
 Give a check its own job only when it is long or needs isolation.
 
 Before opening: issue linked, PR title a Conventional Commit, branch rebased, `just test_lint-workflows` run if you
-touched `.github/`, tests and docs updated. Saying whether AI
-generated part of it is optional, but be honest if you do.
+touched `.github/`, tests and docs updated, [docs/issues.md](docs/issues.md)
+up to date. Saying whether AI generated part of it is optional, but be honest
+if you do.
 
 #### Automated pull requests
 
@@ -167,7 +186,7 @@ and changelog; merging it tags the release (no `v` prefix), and
 
 `just`, `podman`/`podman-compose`, `actionlint` + `shellcheck`, `zizmor`
 (same version as CI), `check-jsonschema`, `pin-github-action` (pins `uses:` to
-commit SHAs) and `jq`.
+commit SHAs), `syft` and `jq`.
 
 ## Troubleshooting
 
