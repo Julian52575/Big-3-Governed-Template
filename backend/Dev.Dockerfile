@@ -6,11 +6,12 @@ RUN apt-get update \
  && apt-get install -y --no-install-recommends openssl \
  && rm -rf /var/lib/apt/lists/*
 COPY package.json package-lock.json ./
-RUN npm ci
+# umask 0: whoever you are on the host, the container can write to node_modules
+RUN umask 0 && npm ci
 COPY prisma.config.ts ./
 COPY prisma ./prisma
-RUN npx prisma generate
+RUN umask 0 && npx prisma generate
 EXPOSE 3000
-# Root here is the unprivileged host user (rootless Podman) and owns the bind mount.
+# docker-compose.yml sets the user, which depends on the host.
 # nosemgrep: dockerfile.security.missing-user.missing-user
 CMD ["sh", "-c", "npx prisma migrate deploy && exec npm run dev"]

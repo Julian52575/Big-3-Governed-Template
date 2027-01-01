@@ -23,7 +23,7 @@ from urllib.parse import quote
 
 # syft v1.58.0. Keep in sync with nix/syft.nix.
 IMAGE = "docker.io/anchore/syft@sha256:1be4f32a53fdf0e20751603b88a26853044648089a017cc5cad7f5778a9fda03"
-EXCLUDE = ["./**/node_modules/**", "./.containers/**", "./.direnv/**", "./docs/external/**"]
+EXCLUDE = ["./**/node_modules/**", "./.direnv/**", "./docs/external/**"]
 SYFT_ENV = {
     "SYFT_JAVASCRIPT_INCLUDE_DEV_DEPENDENCIES": "true",  # left out by default
     "SYFT_FILE_METADATA_SELECTION": "none",  # the lockfiles themselves are not dependencies

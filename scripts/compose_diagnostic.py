@@ -112,10 +112,7 @@ def check_environment(rep: Report, tool: str, compose: list[str]) -> bool:
 
     code, out = run([tool, "info"])
     if code != 0:
-        hint = ("start the Podman machine: `podman machine start`" if tool == "podman" and platform.system() == "Darwin"
-                else "start Docker Desktop or the Docker service" if tool == "docker"
-                else "enter the dev shell (`nix develop`) or check `podman info`")
-        rep.problem(f"`{tool}` is not answering, so no container can run: {hint}.")
+        rep.problem(f"`{tool}` is not answering, so no container can run: start Docker Desktop or the Docker service.")
         rep.section(f"{tool} info", out[-3000:], f"{tool} info")
         return False
     return True
@@ -145,7 +142,7 @@ def check_config(rep: Report, compose: list[str]) -> list[str]:
         # only the error: the resolved file itself would bloat the report
         rep.section("compose config", out[-3000:], " ".join(compose + ["config"]))
     elif unresolved:
-        rep.problem(f"Variables left unreplaced (Podman keeps unset ones as text): {', '.join(unresolved)}. "
+        rep.problem(f"Variables left unreplaced: {', '.join(unresolved)}. "
                     "Define them in `.env`.")
     code, services = run(compose + ["config", "--services"])
     return services.split() if code == 0 else []
@@ -270,8 +267,7 @@ def check_resources(rep: Report, tool: str, root: Path) -> None:
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
-    parser.add_argument("--tool", default=shutil.which("podman") and "podman" or "docker",
-                        help="container tool (default: podman if installed, else docker)")
+    parser.add_argument("--tool", default="docker", help="container tool (default: docker)")
     parser.add_argument("--out", default="", help="report file (default: .compose-diagnostic-<time>.md)")
     args = parser.parse_args()
 

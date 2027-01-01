@@ -89,8 +89,6 @@ jobs:
     permissions:
       contents: read
       actions: write # setup-devshell purges outdated caches
-    env:
-      PODMAN_NO_SOCKET: "1" # don't spawn a Podman API socket in CI
     steps:
       - uses: step-security/harden-runner@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab # v2.24.0
         with:
@@ -115,8 +113,7 @@ jobs:
           # --profile keeps the shell's own builds in the cache (see setup-devshell)
           nix develop --profile "$RUNNER_TEMP/devshell" --command bash -euo pipefail -c '
             just --list
-            podman --version
-            podman-compose -f docker-compose.yml config >/dev/null
+            docker compose config --quiet
           '
 
       - name: Load the dev shell through direnv
@@ -133,8 +130,6 @@ jobs:
     permissions:
       contents: read
       actions: write # setup-devshell purges outdated caches
-    env:
-      PODMAN_NO_SOCKET: "1"
     steps:
       - uses: step-security/harden-runner@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab # v2.24.0
         with:
@@ -409,6 +404,16 @@ jobs:
           query="$PROXY/monitoring/api/datasources/proxy/uid/prometheus/api/v1/query?query"
           check "$query=traefik_service_requests_total" 'backend@docker'
           check "$query=container_memory_usage_total_bytes" '"compose_service":"backend"'
+
+      # Creating a container gives root on the host: `proxy` must only read.
+      - name: The Docker API refuses to create a container
+        run: |
+          set -euo pipefail
+          ask() { docker compose exec -T proxy wget -S -O /dev/null "$@" 2>&1 | grep -oE 'HTTP/1.1 [0-9]+' | tail -1 || true; }
+          read=$(ask http://docker-api:2375/version)
+          create=$(ask --post-data='{}' http://docker-api:2375/containers/create)
+          echo "read: $read, create: $create"
+          [ "$read" = "HTTP/1.1 200" ] && [ "$create" = "HTTP/1.1 405" ]
 
       # Every volume must be named: anonymous ones escape compose-diagnostic
       # and cleanup. A VOLUME declared by an image needs a named mount too.

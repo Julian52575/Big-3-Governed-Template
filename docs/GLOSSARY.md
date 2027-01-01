@@ -53,10 +53,6 @@ A named command in the `justfile`, run as `just <recipe>`.
 ### docker
 A container engine. [Get started](https://docs.docker.com/get-started/)
 
-### podman
-The daemonless, rootless engine used here; it reads the same Dockerfiles.
-[Podman docs](https://docs.podman.io/)
-
 ### image
 The packaged filesystem a container starts from, built from a Dockerfile.
 

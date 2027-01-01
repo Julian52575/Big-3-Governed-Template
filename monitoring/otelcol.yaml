@@ -2,7 +2,7 @@
 # Adds CPU and memory of this project's containers, read from the container API.
 receivers:
   docker_stats:
-    endpoint: unix:///var/run/docker.sock
+    endpoint: tcp://docker-api:2375
     collection_interval: 15s
     container_labels_to_metric_labels:
       com.docker.compose.project: compose_project

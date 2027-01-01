@@ -45,9 +45,9 @@ queries (`git remote`, `gh … list`, `gh api` reads) run on their own.
 ## 1. Local setup (every contributor)
 
 1. Install Nix with flakes ([Determinate installer](https://install.determinate.systems/))
-   and, on Linux, `uidmap` for rootless Podman. On macOS, install Podman
-   Desktop (or `brew install podman`) and start a machine
-   (`podman machine init && podman machine start`).
+   and Docker with its compose plugin
+   ([Docker Engine](https://docs.docker.com/engine/install/) on Linux,
+   [Docker Desktop](https://docs.docker.com/desktop/) elsewhere).
 2. `nix develop` (or `direnv allow`). This creates `.env`, generates every
    `change-me-*` secret, and enables the git hooks.
 3. `./adopt.py --signing` sets up SSH **commit signing** for this clone only
@@ -182,13 +182,12 @@ rules in `AGENTS.md` and run `just test_lint-workflows`.
 
 Going further:
 
-- **Tools:** every dev-shell tool except the Podman stack is pinned in its
+- **Tools:** every dev-shell tool is pinned in its
   own `nix/<tool>.nix` (listed in `nix/tools.nix`) to its latest **prebuilt**
   release, so `nix develop` only downloads: official binaries where upstream
   publishes them, PyPI wheels for Python tools, else the newest
   `cache.nixos.org` build from nixpkgs-unstable (openssl, curl). Each file
-  says how to bump it. The Podman stack follows nixpkgs: bump it by editing
-  `nixpkgs.url`, then `nix flake update`.
+  says how to bump it.
 - **Services:** `frontend` and `backend` are placeholders; build on them or
   replace them. Each has a release `Dockerfile` and a `Dev.Dockerfile` whose
   source is bind-mounted, with `node_modules` in a named volume

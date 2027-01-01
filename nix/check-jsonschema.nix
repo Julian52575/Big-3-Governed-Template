@@ -25,7 +25,6 @@ py.buildPythonApplication {
     hash = "sha256-jt7+FUtxF5YvLogxjzFfxLuWFYJ/kys3y2dqjUKjooY=";
   };
   dependencies = [ click py.jsonschema py.regress py.requests py.ruamel-yaml ];
-  # The dev shell's PYTHONPATH carries nixpkgs' older click (via podman-compose);
-  # keep this tool on its own dependencies.
+  # A PYTHONPATH set by the user would replace this tool's own dependencies.
   makeWrapperArgs = [ "--unset" "PYTHONPATH" ];
 }
